@@ -1,8 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-luxury: "Cinzel", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --color-site-bg: #f5f3ef;
+  --color-site-text: #181818;
+  --color-site-muted: #706d67;
+  --color-site-surface: #ded9cf;
+  --color-site-card: #ffffff;
+  --color-site-accent: #89632e;
+  --color-site-button: #886638;
+  --color-site-button-hover: #735127;
+}
+
 :root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-site-bg: #f5f3ef;
+  --color-site-text: #181818;
+  --color-site-muted: #6b6760;
+  --color-site-surface: #ded9cf;
+  --color-site-card: #ffffff;
+  --color-site-accent: #89632e;
+  --color-site-button: #886638;
+  --color-site-button-hover: #735127;
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
   --color-site-bg: #111214;
@@ -15,22 +43,15 @@
   --color-site-button-hover: #735127;
 }
 
-[data-theme="light"] {
-  color-scheme: light;
-  --color-site-bg: #f5f3ef;
-  --color-site-text: #181818;
-  --color-site-muted: #706d67;
-  --color-site-surface: #e8e4dc;
-  --color-site-card: #ffffff;
-  --color-site-accent: #89632e;
-  --color-site-button: #886638;
-  --color-site-button-hover: #735127;
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
 }
 
-@media (pointer: fine) {
-  *,
-  *::before,
-  *::after {
-    cursor: pointer !important;
-  }
+.font-serif-luxury {
+  font-family: var(--font-serif);
+}
+
+.font-brand {
+  font-family: var(--font-luxury);
 }

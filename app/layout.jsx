@@ -1,25 +1,41 @@
-import Script from "next/script";
 import "./globals.css";
+import { Plus_Jakarta_Sans, Playfair_Display, Cinzel } from "next/font/google";
+
+const sansFont = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const serifFont = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const brandFont = Cinzel({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-luxury",
+  display: "swap",
+});
 
 export const metadata = {
-  title: "Oxin Ariana",
-  description: "Explore Oxin Ariana and its businesses.",
+  title: "Oxin Ariana Group",
+  description: "Official corporate website of Oxin Ariana Group",
 };
-
-const themeScript = `try {
-  document.documentElement.dataset.theme =
-    localStorage.getItem("oxin-ariana-theme") === "light" ? "light" : "dark";
-} catch {}`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <head>
-        <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className="min-h-dvh bg-site-bg text-site-text antialiased">
-        {children}
-      </body>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${sansFont.variable} ${serifFont.variable} ${brandFont.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
