@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-site-bg: #111214;
+  --color-site-text: #f5f5f4;
+  --color-site-muted: #a3a3a3;
+  --color-site-surface: #242629;
+  --color-site-card: #191b1e;
+  --color-site-accent: #e4c58f;
+  --color-site-button: #886638;
+  --color-site-button-hover: #735127;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-site-bg: #f5f3ef;
+  --color-site-text: #181818;
+  --color-site-muted: #706d67;
+  --color-site-surface: #e8e4dc;
+  --color-site-card: #ffffff;
+  --color-site-accent: #89632e;
+  --color-site-button: #886638;
+  --color-site-button-hover: #735127;
+}
+
+@media (pointer: fine) {
+  *,
+  *::before,
+  *::after {
+    cursor: pointer !important;
+  }
+}
