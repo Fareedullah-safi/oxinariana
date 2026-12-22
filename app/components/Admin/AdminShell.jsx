@@ -1,188 +1,76 @@
 "use client";
 
-import "@/app/Components/Admin/kliniko-admin-theme.css";
+// import "@/app/components/Admin/admin-theme.css";
 
-import { NavbarBrand } from "@/app/(FrontEnd)/(Homepage)/(Navbar&Footer)/NavBar";
-import { stripHtml } from "@/Lib/sanitizeText";
+import { stripHtml } from "@/Lib/admin/sanitizeText";
 import axios from "axios";
 import {
-  Activity,
   ArrowUpRight,
   BarChart3,
   BookOpenText,
-  Building2,
-  CalendarCheck,
-  CalendarCheck2,
   ChevronDown,
-  ClipboardList,
-  HeartHandshake,
-  HeartPulse,
-  Images,
+  Globe,
+  Home,
   LayoutDashboard,
   LogOut,
   Mail,
   Menu,
   Moon,
-  Newspaper,
   PanelTop,
-  PictureInPicture,
   Search,
   Settings,
+  Share2,
   ShieldCheck,
-  Stethoscope,
   Sun,
   UserRound,
-  UsersRound,
+  Users,
+  Video,
   X,
 } from "lucide-react";
 
-import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// ==========================================
-// KLINIKO ADMIN NAVIGATION
-// ==========================================
-
+/* Text can be a string or { en, ps, fa, ... } */
 function brandText(value) {
   if (typeof value === "string") return stripHtml(value);
   const values = value && typeof value === "object" ? value : {};
-  return (
-    stripHtml(values.en) ||
-    Object.values(values).map(stripHtml).find(Boolean) ||
-    ""
-  );
+  return stripHtml(values.en) || Object.values(values).map(stripHtml).find(Boolean) || "";
 }
 
-const navigationFor = (name) => [
+/* ==========================================
+   ADMIN NAVIGATION (data only)
+   All "Website" items are served by ONE dynamic route:
+   app/(FrontEnd)/(Admin)/admin/site/[section]/page.jsx
+   To reuse on another website, edit only this list.
+========================================== */
+const NAVIGATION = [
   {
     title: "Overview",
     items: [
-      {
-        title: "Dashboard",
-        href: "/admin",
-        icon: LayoutDashboard,
-      },
-      {
-        title: "Analytics",
-        href: "/admin/analytics",
-        icon: BarChart3,
-      },
-    ],
-  },
-  {
-    title: name ? `${name} homepage` : "Homepage",
-    items: [
-      {
-        title: "Hero",
-        href: "/admin/kliniko/hero",
-        icon: HeartPulse,
-      },
-      {
-        title: name ? `About ${name}` : "About",
-        href: "/admin/kliniko/about",
-        icon: HeartHandshake,
-      },
-      {
-        title: "Services",
-        href: "/admin/kliniko/services",
-        icon: Stethoscope,
-      },
-      {
-        title: "Why Choose Us",
-        href: "/admin/kliniko/why-choose",
-        icon: Activity,
-      },
-      {
-        title: "Expert Doctors",
-        href: "/admin/kliniko/doctors",
-        icon: UsersRound,
-      },
-      {
-        title: "Case Studies",
-        href: "/admin/kliniko/case-study",
-        icon: Images,
-      },
-      {
-        title: "Appointment",
-        href: "/admin/kliniko/appointment",
-        icon: CalendarCheck,
-      },
-      {
-        title: "Testimonials",
-        href: "/admin/kliniko/testimonials",
-        icon: ClipboardList,
-      },
-      {
-        title: "Blog & News",
-        href: "/admin/kliniko/blog",
-        icon: Newspaper,
-      },
-      {
-        title: "Departments",
-        href: "/admin/kliniko/departments",
-        icon: Building2,
-      },
-      {
-        title: "Albums",
-        href: "/admin/kliniko/albums",
-        icon: PictureInPicture,
-      },
+      { title: "Dashboard", href: "/admin", icon: LayoutDashboard },
+      { title: "Analytics", href: "/admin/analytics", icon: BarChart3 },
     ],
   },
   {
     title: "Website",
     items: [
-      {
-        title: "Navbar",
-        href: "/admin/navbar",
-        icon: PanelTop,
-      },
-      {
-        title: "Footer",
-        href: "/admin/kliniko/footer",
-        icon: Mail,
-      },
-      // {
-      //   title: "Website Pages",
-      //   href: "/admin/pages",
-      //   icon: FileText,
-      // },
+      { title: "Hero Video", href: "/admin/site/hero", icon: Video },
+      { title: "Navbar & Menu", href: "/admin/site/navbar", icon: PanelTop },
+      { title: "Footer & Contact", href: "/admin/site/footer", icon: Home },
+      { title: "Social Links", href: "/admin/site/socials", icon: Share2 },
+      { title: "Languages", href: "/admin/site/languages", icon: Globe },
     ],
   },
-  ,
-  // {
-  //   title: "Languages Settings",
-  //   items: [
-  //     {
-  //       title: "Languages",
-  //       href: "/admin/languages",
-  //       icon: Languages,
-  //     },
-  //     {
-  //       title: "Language Cleanup",
-  //       href: "/admin/language-sync",
-  //       icon: RefreshCw,
-  //     },
-  //   ],
-  // }
   {
     title: "Administration",
     items: [
-      {
-        title: "Contact Messages",
-        href: "/admin/messages",
-        icon: Mail,
-      },
-      {
-        title: "Appointments",
-        href: "/admin/appointments",
-        icon: CalendarCheck2,
-      },
+      { title: "Contact Messages", href: "/admin/messages", icon: Mail },
+      { title: "Newsletter", href: "/admin/newsletter", icon: Users },
       {
         title: "Admin Management",
-        href: "/admin/adminusersmanagment",
+        href: "/admin/adminusers" + "managment",
         icon: ShieldCheck,
       },
       {
@@ -199,38 +87,39 @@ const navigationFor = (name) => [
   },
 ];
 
-// ==========================================
-// BRAND ICON
-// ==========================================
-
-function BrandIcon() {
+/* ==========================================
+   BRAND
+========================================== */
+function Brand({ brand, onLogoError }) {
   return (
-    <svg
-      viewBox="0 0 60 60"
-      className="h-10 w-10 shrink-0"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect x="22" y="4" width="16" height="52" rx="3" fill="#159BB1" />
-
-      <rect x="4" y="22" width="52" height="16" rx="3" fill="#159BB1" />
-
-      <path d="M20 51c0-20 10-30 34-37-2 23-12 35-34 37Z" fill="#6255EC" />
-
-      <path
-        d="M20 54c3-17 13-24 24-29"
-        stroke="#101E50"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <span className="flex min-w-0 items-center gap-3">
+      <span className="font-serif-luxury flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--accent)] text-sm font-semibold text-[var(--accent)]">
+        {brand.logo ? (
+          <img
+            src={brand.logo}
+            alt=""
+            className="h-full w-full object-cover"
+            onError={onLogoError}
+          />
+        ) : (
+          brand.emblem
+        )}
+      </span>
+      <span className="min-w-0">
+        <span className="font-brand block truncate text-[13px] font-semibold tracking-[0.14em]">
+          {brand.name}
+        </span>
+        <span className="block truncate text-[10px] font-medium text-[var(--muted)]">
+          Admin Panel
+        </span>
+      </span>
+    </span>
   );
 }
 
-// ==========================================
-// ADMIN AVATAR
-// ==========================================
-
+/* ==========================================
+   AVATAR
+========================================== */
 function Avatar({ name, image, size = "md" }) {
   const [failed, setFailed] = useState(false);
 
@@ -246,7 +135,7 @@ function Avatar({ name, image, size = "md" }) {
 
   return (
     <span
-      className={`inline-flex ${dimensions} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#159BB1]/15 font-bold text-[#159BB1] ring-1 ring-[#159BB1]/25`}
+      className={`inline-flex ${dimensions} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--accent-soft)] font-bold text-[var(--accent)] ring-1 ring-[var(--accent)]/25`}
     >
       {image && !failed ? (
         <img
@@ -262,12 +151,10 @@ function Avatar({ name, image, size = "md" }) {
   );
 }
 
-// ==========================================
-// SIDEBAR LINK
-// NOW SUPPORTS DARK + LIGHT THEME
-// ==========================================
-
-function NavLink({ item, active, onNavigate, isDark }) {
+/* ==========================================
+   SIDEBAR LINK
+========================================== */
+function NavLink({ item, active, onNavigate }) {
   const Icon = item.icon;
 
   return (
@@ -275,38 +162,25 @@ function NavLink({ item, active, onNavigate, isDark }) {
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36C7DA] ${
+      className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
         active
-          ? "bg-[#159BB1] text-white shadow-[0_8px_18px_rgba(21,155,177,0.20)]"
-          : isDark
-            ? "text-[#C7D8ED] hover:translate-x-0.5 hover:bg-white/10 hover:text-white"
-            : "text-[#405570] hover:translate-x-0.5 hover:bg-[#E7F5F5] hover:text-[#159BB1]"
+          ? "bg-[var(--button)] text-white shadow-[0_8px_18px_rgba(136,102,56,0.25)]"
+          : "text-[var(--foreground)]/80 hover:translate-x-0.5 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
       }`}
     >
       <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
-
       <span className="min-w-0 flex-1 truncate">{item.title}</span>
-
-      {active && (
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-white"
-        />
-      )}
+      {active && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white" />}
     </Link>
   );
 }
 
-// ==========================================
-// MAIN ADMIN SHELL
-// ==========================================
-
+/* ==========================================
+   MAIN ADMIN SHELL
+========================================== */
 export default function AdminShell({ children }) {
   const pathname = usePathname();
 
-  const { resolvedTheme, setTheme } = useTheme();
-
-  const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -325,28 +199,26 @@ export default function AdminShell({ children }) {
     role: "",
   });
 
-  const [branding, setBranding] = useState({});
-  const siteBrand = brandText(branding.brand);
-  const subtitle = brandText(branding.brandSubtitle);
-
-  // ========================================
-  // CURRENT THEME
-  // ========================================
-
-  const isDark = mounted && resolvedTheme === "dark";
+  const [brand, setBrand] = useState({
+    name: "Admin",
+    emblem: "A",
+    logo: "",
+  });
 
   const isActive = (href) =>
-    pathname === href ||
-    (href !== "/admin" && pathname?.startsWith(`${href}/`));
+    pathname === href || (href !== "/admin" && pathname?.startsWith(`${href}/`));
 
-  // ========================================
-  // THEME MOUNT
-  // ========================================
+  /* Theme: same switch as the public site (data-theme + site_theme) */
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("site_theme", next);
+    } catch {}
+  };
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+  /* Branding from the single site document */
   useEffect(() => {
     let pending;
     async function loadBrand() {
@@ -354,40 +226,33 @@ export default function AdminShell({ children }) {
       const controller = new AbortController();
       pending = controller;
       try {
-        const response = await fetch("/api/navbar", {
+        const response = await fetch("/api/site", {
           cache: "no-store",
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(`Navbar HTTP ${response.status}`);
-        const result = await response.json();
-        const content = result?.data?.content ?? result?.content;
-        if (!content || controller.signal.aborted) return;
-        const rawLogo =
-          typeof content.logo === "string" ? content.logo : content.logo?.url;
-        setBranding({
-          brand: content.brand,
-          brandSubtitle: content.brandSubtitle,
-          logo: typeof rawLogo === "string" ? rawLogo.trim() : "",
+        if (!response.ok) throw new Error(`Site HTTP ${response.status}`);
+        const site = await response.json();
+        if (!site?.brand || controller.signal.aborted) return;
+        setBrand({
+          name: brandText(site.brand.name) || "Admin",
+          emblem: brandText(site.brand.emblem) || "A",
+          logo: typeof site.brand.logo === "string" ? site.brand.logo.trim() : "",
         });
       } catch (error) {
-        if (!controller.signal.aborted)
-          console.error("Could not load branding", error);
+        if (!controller.signal.aborted) console.error("Could not load branding", error);
       }
     }
     void loadBrand();
     window.addEventListener("focus", loadBrand);
-    window.addEventListener("navbar:saved", loadBrand);
+    window.addEventListener("site:saved", loadBrand); // dispatch this after a successful save
     return () => {
       pending?.abort();
       window.removeEventListener("focus", loadBrand);
-      window.removeEventListener("navbar:saved", loadBrand);
+      window.removeEventListener("site:saved", loadBrand);
     };
   }, [pathname]);
 
-  // ========================================
-  // LOAD ADMIN SESSION
-  // ========================================
-
+  /* Admin session */
   useEffect(() => {
     let cancelled = false;
 
@@ -396,13 +261,11 @@ export default function AdminShell({ children }) {
         const session = await axios.get("/api/admin/adminusers/session", {
           withCredentials: true,
         });
-
         const account = session.data?.admin;
 
         if (!session.data?.success || !account) {
           throw new Error("Your admin session could not be verified.");
         }
-
         if (cancelled) return;
 
         const uid = account.uid || account.UID || "";
@@ -415,18 +278,14 @@ export default function AdminShell({ children }) {
           role: account.role || "",
         }));
 
-        // Optional profile request
         if (uid) {
           try {
             const result = await axios.get("/api/admin/adminusers/profile", {
               params: { UID: uid },
               withCredentials: true,
             });
-
             if (cancelled) return;
-
             const profile = result.data?.profile || result.data?.data;
-
             if (result.data?.success && profile) {
               setAdmin((previous) => ({
                 ...previous,
@@ -434,45 +293,34 @@ export default function AdminShell({ children }) {
                 image: profile.imageUrl || "",
               }));
             }
-          } catch (error) {
-            if (cancelled) return;
+          } catch {
+            /* profile is optional */
           }
         }
       } catch (error) {
         if (!cancelled) {
           setSessionError(
-            error.response?.data?.message ||
-              error.message ||
-              "Unable to load your session.",
+            error.response?.data?.message || error.message || "Unable to load your session."
           );
         }
       } finally {
-        if (!cancelled) {
-          setSessionLoading(false);
-        }
+        if (!cancelled) setSessionLoading(false);
       }
     }
 
     loadAdmin();
-
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // ========================================
-  // CLOSE MENUS ON NAVIGATION
-  // ========================================
-
+  /* Close menus on navigation */
   useEffect(() => {
     setMobileOpen(false);
     setProfileOpen(false);
   }, [pathname]);
 
-  // ========================================
-  // ESCAPE / OUTSIDE CLICK
-  // ========================================
-
+  /* ESC / outside click */
   useEffect(() => {
     const onEscape = (event) => {
       if (event.key === "Escape") {
@@ -480,89 +328,67 @@ export default function AdminShell({ children }) {
         setProfileOpen(false);
       }
     };
-
     const onOutside = (event) => {
-      if (!event.target.closest("[data-kliniko-profile]")) {
-        setProfileOpen(false);
-      }
+      if (!event.target.closest("[data-admin-profile]")) setProfileOpen(false);
     };
-
     document.addEventListener("keydown", onEscape);
-
     document.addEventListener("pointerdown", onOutside);
-
     return () => {
       document.removeEventListener("keydown", onEscape);
-
       document.removeEventListener("pointerdown", onOutside);
     };
   }, []);
 
-  // ========================================
-  // LOGOUT
-  // ========================================
+  /* Lock page scroll when the mobile sidebar is open */
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
 
   async function handleSignOut() {
     if (signingOut) return;
-
     setSigningOut(true);
     setLogoutError("");
-
     try {
-      await axios.post(
-        "/api/admin/adminusers/logout",
-        {},
-        {
-          withCredentials: true,
-        },
-      );
-
+      await axios.post("/api/admin/adminusers/logout", {}, { withCredentials: true });
       window.location.replace("/adminLogin");
     } catch (error) {
-      setLogoutError(
-        error.response?.data?.message || "Sign out failed. Try again.",
-      );
-
+      setLogoutError(error.response?.data?.message || "Sign out failed. Try again.");
       setSigningOut(false);
     }
   }
 
-  // ========================================
-  // SESSION LOADING
-  // ========================================
-
+  /* Session loading */
   if (sessionLoading) {
     return (
-      <div className="kliniko-admin flex min-h-dvh items-center justify-center bg-[var(--background)]">
+      <div className="admin-root flex min-h-dvh items-center justify-center bg-[var(--background)]">
         <div className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-5 font-semibold text-[var(--foreground)] shadow-sm">
-          <span className="h-5 w-5 animate-spin rounded-full border-[3px] border-[#159BB1]/25 border-t-[#159BB1]" />
-          {siteBrand ? `Loading ${siteBrand} Admin…` : "Loading admin…"}
+          <span className="h-5 w-5 animate-spin rounded-full border-[3px] border-[var(--accent)]/25 border-t-[var(--accent)]" />
+          Loading admin…
         </div>
       </div>
     );
   }
 
-  // ========================================
-  // SESSION ERROR
-  // ========================================
-
+  /* Session error */
   if (sessionError) {
     return (
-      <div className="kliniko-admin flex min-h-dvh items-center justify-center bg-[var(--background)] px-6">
+      <div className="admin-root flex min-h-dvh items-center justify-center bg-[var(--background)] px-6">
         <div className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-sm">
-          <ShieldCheck className="mx-auto text-[#159BB1]" size={36} />
-
+          <ShieldCheck className="mx-auto text-[var(--accent)]" size={36} />
           <h1 className="mt-4 text-xl font-bold text-[var(--foreground)]">
             Admin verification required
           </h1>
-
           <p role="alert" className="mt-3 text-sm text-[var(--muted)]">
             {sessionError}
           </p>
-
           <Link
             href="/adminLogin"
-            className="mt-5 inline-flex rounded-xl bg-[#159BB1] px-5 py-3 font-semibold text-white"
+            className="mt-5 inline-flex rounded-xl bg-[var(--button)] px-5 py-3 font-semibold text-white transition-colors hover:bg-[var(--button-hover)]"
           >
             Go to Admin Login
           </Link>
@@ -571,147 +397,79 @@ export default function AdminShell({ children }) {
     );
   }
 
-  // ========================================
-  // SIDEBAR SEARCH
-  // ========================================
-
-  const filteredGroups = navigationFor(siteBrand)
-    .filter(Boolean)
-    .map((group) => ({
-      ...group,
-
-      items: group.items.filter((item) =>
-        `${item.title} ${group.title}`
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-      ),
-    }))
-    .filter((group) => group.items.length > 0);
-
-  // ========================================
-  // PAGE
-  // ========================================
+  /* Sidebar search */
+  const q = query.trim().toLowerCase();
+  const filteredGroups = NAVIGATION.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => `${item.title} ${group.title}`.toLowerCase().includes(q)),
+  })).filter((group) => group.items.length > 0);
 
   return (
-    <div
-      className="kliniko-admin min-h-dvh bg-[var(--background)] text-[var(--foreground)]"
-      dir="ltr"
-    >
-      {/* MOBILE OVERLAY */}
+    <div className="admin-root min-h-dvh bg-[var(--background)] text-[var(--foreground)]" dir="ltr">
+      {/* Mobile overlay */}
       {mobileOpen && (
         <button
           type="button"
           aria-label="Close admin menu"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-400 bg-[#071735]/60 backdrop-blur-[3px] lg:hidden"
+          className="fixed inset-0 z-400 bg-black/60 backdrop-blur-[3px] lg:hidden"
         />
       )}
 
-      {/* ==================================
-          SIDEBAR - NOW THEME AWARE
-      ================================== */}
-
+      {/* Sidebar */}
       <aside
         aria-label="Admin sidebar"
-        className={`!fixed top-0 bottom-0 left-0 z-[500] flex h-dvh w-[280px] flex-col overflow-hidden transition-[background-color,color,transform] duration-300 ease-out ${
-          isDark
-            ? "bg-[#101E50] text-white shadow-[12px_0_35px_rgba(5,16,50,0.10)]"
-            : "border-r border-[#E2E8F0] bg-white text-[#101E50] shadow-[12px_0_35px_rgba(5,16,50,0.04)]"
-        } ${
+        className={`!fixed top-0 bottom-0 left-0 z-[500] flex h-dvh w-[280px] flex-col overflow-hidden border-r border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] shadow-[12px_0_35px_rgba(0,0,0,0.06)] transition-[background-color,color,transform] duration-300 ease-out ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
-        {/* SIDEBAR BRAND */}
-        <div
-          className={`flex h-[84px] shrink-0 items-center justify-between border-b px-5 ${
-            isDark ? "border-white/10" : "border-[#E2E8F0]"
-          }`}
-        >
+        <div className="flex h-[84px] shrink-0 items-center justify-between border-b border-[var(--border)] px-5">
           <Link
             href="/admin"
             onClick={() => setMobileOpen(false)}
-            aria-label={siteBrand ? `${siteBrand} admin` : "Admin"}
-            onErrorCapture={(event) => {
-              if (event.target.tagName === "IMG") {
-                setBranding((old) => ({ ...old, logo: "" }));
-              }
-            }}
-            className={`flex min-w-0 flex-1 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[#39C6D8] [&_img]:h-14 [&_img]:w-14 [&>div]:gap-3 [&>div>div]:h-[74px] ${
-              isDark
-                ? ""
-                : "[&_.text-slate-300]:text-[#60738B] [&_.text-white]:text-[#101E50]"
-            }`}
+            aria-label={`${brand.name} admin`}
+            className="flex min-w-0 flex-1 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           >
-            {branding.logo ? (
-              <NavbarBrand content={branding} />
-            ) : (
-              <div className="flex w-full min-w-0 items-center gap-3">
-                <BrandIcon />
-                <div className="min-w-0 flex-1 [&_svg]:hidden [&>div]:gap-0 [&>div>div]:h-[74px]">
-                  <NavbarBrand content={branding} />
-                </div>
-              </div>
-            )}
+            <Brand brand={brand} onLogoError={() => setBrand((b) => ({ ...b, logo: "" }))} />
           </Link>
 
           <button
             type="button"
             aria-label="Close sidebar"
             onClick={() => setMobileOpen(false)}
-            className={`rounded-lg p-2 lg:hidden ${
-              isDark ? "hover:bg-white/10" : "hover:bg-[#E7F5F5]"
-            }`}
+            className="rounded-lg p-2 hover:bg-[var(--accent-soft)] lg:hidden"
           >
             <X size={19} />
           </button>
         </div>
 
-        {/* SIDEBAR BODY */}
-        <div
-          className={`min-h-0 flex-1 [scrollbar-width:thin] overflow-y-auto px-3 pt-5 pb-6 ${
-            isDark
-              ? "[scrollbar-color:#29456c_transparent]"
-              : "[scrollbar-color:#CDD8E5_transparent]"
-          }`}
-        >
-          {/* MOBILE SEARCH */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-5 pb-6 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+          {/* Mobile search */}
           <div className="px-2 pb-4 md:hidden">
-            <label htmlFor="kliniko-sidebar-search" className="sr-only">
+            <label htmlFor="admin-sidebar-search" className="sr-only">
               Find admin page
             </label>
-
             <input
-              id="kliniko-sidebar-search"
+              id="admin-sidebar-search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search sections..."
-              className={`h-10 w-full rounded-xl border px-3 text-sm outline-none ${
-                isDark
-                  ? "border-white/15 bg-white/10 text-white placeholder:text-white/60 focus:border-[#3AD1DB]"
-                  : "border-[#E2E8F0] bg-[#F5F9FC] text-[#101E50] placeholder:text-[#8B9BAF] focus:border-[#159BB1]"
-              }`}
+              className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-3 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
             />
           </div>
 
-          {/* NAVIGATION */}
           {filteredGroups.length ? (
             filteredGroups.map((group) => (
               <div key={group.title} className="mb-6">
-                <p
-                  className={`mb-2 px-3 text-[10px] font-bold tracking-[0.16em] break-words uppercase ${
-                    isDark ? "text-[#80A9C9]" : "text-[#71839B]"
-                  }`}
-                >
+                <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.16em] break-words text-[var(--muted)] uppercase">
                   {group.title}
                 </p>
-
                 <div className="space-y-1">
                   {group.items.map((item) => (
                     <NavLink
                       key={item.href}
                       item={item}
                       active={isActive(item.href)}
-                      isDark={isDark}
                       onNavigate={() => setMobileOpen(false)}
                     />
                   ))}
@@ -719,88 +477,52 @@ export default function AdminShell({ children }) {
               </div>
             ))
           ) : (
-            <p
-              className={`px-3 text-sm ${
-                isDark ? "text-white/60" : "text-[#60738B]"
-              }`}
-            >
-              No matching admin pages.
-            </p>
+            <p className="px-3 text-sm text-[var(--muted)]">No matching admin pages.</p>
           )}
         </div>
 
-        {/* ADMIN PROFILE - THEME AWARE */}
+        {/* Admin profile */}
         <Link
           href="/admin/adminusers"
-          className={`flex shrink-0 items-center gap-3 border-t px-5 py-4 transition-colors ${
-            isDark
-              ? "border-white/10 bg-[#0C1841] hover:bg-[#11285C]"
-              : "border-[#E2E8F0] bg-[#F5F9FC] hover:bg-[#E7F5F5]"
-          }`}
+          className="flex shrink-0 items-center gap-3 border-t border-[var(--border)] bg-[var(--surface-soft)] px-5 py-4 transition-colors hover:bg-[var(--accent-soft)]"
         >
           <Avatar name={admin.name} image={admin.image} />
-
           <span className="min-w-0 flex-1">
-            <span
-              className={`block truncate text-sm font-semibold ${
-                isDark ? "text-white" : "text-[#101E50]"
-              }`}
-            >
-              {admin.name}
-            </span>
-
-            <span
-              className={`mt-1 block truncate text-xs ${
-                isDark ? "text-[#AFC5DE]" : "text-[#60738B]"
-              }`}
-            >
+            <span className="block truncate text-sm font-semibold">{admin.name}</span>
+            <span className="mt-1 block truncate text-xs text-[var(--muted)]">
               {admin.email || "Administrator"}
             </span>
           </span>
-
-          <ArrowUpRight
-            size={17}
-            className={`shrink-0 ${
-              isDark ? "text-[#86BED1]" : "text-[#159BB1]"
-            }`}
-          />
+          <ArrowUpRight size={17} className="shrink-0 text-[var(--accent)]" />
         </Link>
       </aside>
 
-      {/* ==================================
-          MAIN CONTENT
-      ================================== */}
-
+      {/* Main */}
       <div className="min-w-0 lg:pl-[280px]">
-        {/* HEADER */}
-        <header className="sticky top-0 z-300 flex h-[76px] items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 shadow-[0_2px_16px_rgba(16,30,80,0.025)] backdrop-blur-xl sm:px-6 xl:px-8">
-          {/* LEFT */}
+        <header className="sticky top-0 z-300 flex h-[76px] items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 shadow-[0_2px_16px_rgba(0,0,0,0.03)] backdrop-blur-xl sm:px-6 xl:px-8">
           <div className="flex min-w-0 items-center gap-4">
             <button
               type="button"
               aria-label="Open sidebar"
               onClick={() => setMobileOpen(true)}
-              className="rounded-xl border border-[var(--border)] p-2.5 text-[var(--foreground)] hover:bg-[var(--surface-soft)] lg:hidden"
+              className="rounded-xl border border-[var(--border)] p-2.5 hover:bg-[var(--surface-soft)] lg:hidden"
             >
               <Menu size={20} />
             </button>
 
-            {/* DESKTOP SEARCH */}
-            <div className="hidden h-[42px] w-[min(330px,29vw)] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-3 md:flex">
+            {/* Desktop search */}
+            <div className="hidden h-[42px] w-[min(330px,29vw)] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] px-3 focus-within:border-[var(--accent)] md:flex">
               <Search size={17} className="shrink-0 text-[var(--muted)]" />
-
-              <label htmlFor="kliniko-admin-search" className="sr-only">
+              <label htmlFor="admin-search" className="sr-only">
                 Search admin pages
               </label>
-
               <input
-                id="kliniko-admin-search"
+                id="admin-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Find a section..."
-                className="h-full min-w-0 flex-1 bg-transparent text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]"
+                className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
               />
-
               {query && (
                 <button
                   type="button"
@@ -813,67 +535,50 @@ export default function AdminShell({ children }) {
               )}
             </div>
 
-            {/* MOBILE TITLE */}
+            {/* Mobile title */}
             <div className="min-w-0 md:hidden">
-              <span className="block truncate text-[15px] font-bold text-[var(--foreground)]">
-                {siteBrand || "Admin"}
+              <span className="font-brand block truncate text-[13px] font-bold tracking-[0.12em]">
+                {brand.name}
               </span>
-
-              {subtitle && (
-                <span className="block truncate text-[10px] font-medium text-[var(--muted)]">
-                  {subtitle}
-                </span>
-              )}
             </div>
           </div>
 
-          {/* RIGHT */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {/* VIEW WEBSITE */}
             <Link
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
+              className="hidden items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
             >
               <ArrowUpRight size={16} />
               View Website
             </Link>
 
-            {/* THEME TOGGLE */}
+            {/* Theme toggle (icon swaps with CSS, no hydration flicker) */}
             <button
               type="button"
-              aria-label={isDark ? "Use light theme" : "Use dark theme"}
-              title="Toggle admin theme"
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              className="flex h-[41px] w-[41px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] text-[var(--foreground)] transition-colors hover:text-[var(--accent)]"
+              aria-label="Toggle light and dark theme"
+              title="Toggle theme"
+              onClick={toggleTheme}
+              className="flex h-[41px] w-[41px] items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-soft)] transition-colors hover:text-[var(--accent)]"
             >
-              {mounted ? (
-                isDark ? (
-                  <Sun size={19} />
-                ) : (
-                  <Moon size={19} />
-                )
-              ) : (
-                <span className="h-5 w-5" />
-              )}
+              <Sun size={19} className="hidden dark:block" />
+              <Moon size={19} className="dark:hidden" />
             </button>
 
-            {/* PROFILE DROPDOWN */}
-            <div data-kliniko-profile className="relative">
+            {/* Profile */}
+            <div data-admin-profile className="relative">
               <button
                 type="button"
                 aria-label="Admin profile menu"
                 aria-expanded={profileOpen}
                 onClick={() => setProfileOpen((value) => !value)}
-                className="flex h-[43px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 pr-2.5 text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+                className="flex h-[43px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 pr-2.5 hover:bg-[var(--surface-soft)]"
               >
                 <Avatar name={admin.name} image={admin.image} size="sm" />
-
                 <span className="hidden max-w-[105px] truncate text-sm font-semibold sm:block">
                   {admin.name}
                 </span>
-
                 <ChevronDown
                   size={15}
                   className={`hidden text-[var(--muted)] transition-transform sm:block ${
@@ -883,16 +588,10 @@ export default function AdminShell({ children }) {
               </button>
 
               {profileOpen && (
-                <div className="absolute top-[51px] right-0 z-500 w-[275px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_18px_50px_rgba(12,30,80,0.16)]">
+                <div className="absolute top-[51px] right-0 z-500 w-[275px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_18px_50px_rgba(0,0,0,0.18)]">
                   <div className="border-b border-[var(--border)] px-3 py-3">
-                    <p className="truncate text-sm font-bold text-[var(--foreground)]">
-                      {admin.name}
-                    </p>
-
-                    <p className="mt-1 truncate text-xs text-[var(--muted)]">
-                      {admin.email}
-                    </p>
-
+                    <p className="truncate text-sm font-bold">{admin.name}</p>
+                    <p className="mt-1 truncate text-xs text-[var(--muted)]">{admin.email}</p>
                     {admin.role && (
                       <span className="mt-2 inline-flex rounded-lg bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-bold tracking-wider text-[var(--accent)] uppercase">
                         {admin.role.replaceAll("-", " ")}
@@ -903,7 +602,7 @@ export default function AdminShell({ children }) {
                   <Link
                     href="/admin/adminusers"
                     onClick={() => setProfileOpen(false)}
-                    className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+                    className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-[var(--surface-soft)]"
                   >
                     <UserRound size={17} />
                     My Profile
@@ -916,7 +615,6 @@ export default function AdminShell({ children }) {
                     className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-red-500 hover:bg-red-500/10 disabled:opacity-50"
                   >
                     <LogOut size={17} />
-
                     {signingOut ? "Signing out..." : "Sign Out"}
                   </button>
 
@@ -931,9 +629,8 @@ export default function AdminShell({ children }) {
           </div>
         </header>
 
-        {/* PAGE CONTENT */}
         <main
-          id="kliniko-admin-content"
+          id="admin-content"
           className="min-h-[calc(100dvh-76px)] px-4 py-6 sm:px-6 xl:px-8 xl:py-8"
         >
           {children}

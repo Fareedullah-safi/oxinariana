@@ -1,6 +1,6 @@
 "use client";
 
-import { useKlinikoLanguage } from "@/app/Components/Admin/Kliniko/KlinikoLanguageProvider";
+import { useKlinikoLanguage } from "@/app/components/Admin/web-admin-tool/KlinikoLanguageProvider";
 import { NavbarBrand } from "@/app/(FrontEnd)/(Homepage)/(Navbar&Footer)/NavBar";
 import { stripHtml } from "@/Lib/sanitizeText";
 import { Headphones, Mail, MapPinned } from "lucide-react";
@@ -72,12 +72,7 @@ const EDGES = [
 
 function MoleculePattern({ className }) {
   return (
-    <svg
-      viewBox="0 0 850 500"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
+    <svg viewBox="0 0 850 500" fill="none" aria-hidden="true" className={className}>
       <g stroke="#3974A7" strokeWidth="3" strokeOpacity="0.38">
         {EDGES.map(([a, b]) => (
           <line
@@ -118,9 +113,7 @@ function readTextField(value) {
   if (typeof value === "string") return editorText(value);
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
 
-  return Object.fromEntries(
-    Object.entries(value).map(([code, text]) => [code, editorText(text)]),
-  );
+  return Object.fromEntries(Object.entries(value).map(([code, text]) => [code, editorText(text)]));
 }
 
 function translate(value, language, defaultLanguage, fallback = "") {
@@ -160,11 +153,7 @@ function ContactItem({ icon: Icon, label, value, href, address = false }) {
       </motion.div>
 
       <div className="min-w-0">
-        {label && (
-          <p className="mb-[5px] text-[12px] font-semibold sm:text-[13px]">
-            {label}
-          </p>
-        )}
+        {label && <p className="mb-[5px] text-[12px] font-semibold sm:text-[13px]">{label}</p>}
 
         {href ? (
           <a
@@ -213,11 +202,7 @@ function FooterLinkColumn({ title, links, rtl }) {
   );
 }
 
-export default function KlinikoFooter({
-  footerData = null,
-  navbarData,
-  onNewsletterSubscribe,
-}) {
+export default function KlinikoFooter({ footerData = null, navbarData, onNewsletterSubscribe }) {
   const { language, defaultLanguage, direction } = useKlinikoLanguage();
 
   const [content, setContent] = useState({});
@@ -229,14 +214,14 @@ export default function KlinikoFooter({
     if (navbarData !== undefined) return;
     const controller = new AbortController();
     fetch("/api/navbar", { cache: "no-store", signal: controller.signal })
-      .then(response => {
+      .then((response) => {
         if (!response.ok) throw new Error(`Navbar HTTP ${response.status}`);
         return response.json();
       })
-      .then(result => {
+      .then((result) => {
         if (!controller.signal.aborted) setStandaloneNav(result.data ?? result);
       })
-      .catch(error => {
+      .catch((error) => {
         if (!controller.signal.aborted) console.error("Could not load branding", error);
       });
     return () => controller.abort();
@@ -252,9 +237,7 @@ export default function KlinikoFooter({
 
     const saved =
       footerData?.content ||
-      (footerData?.address || footerData?.phone || footerData?.email
-        ? footerData
-        : {});
+      (footerData?.address || footerData?.phone || footerData?.email ? footerData : {});
     const nextContent = {};
 
     for (const [key, value] of Object.entries(saved)) {
@@ -266,35 +249,23 @@ export default function KlinikoFooter({
     }
     setContent(nextContent);
 
-    const savedCards = Array.isArray(nav?.cards)
-      ? nav.cards
-      : Array.isArray(nav)
-        ? nav
-        : [];
+    const savedCards = Array.isArray(nav?.cards) ? nav.cards : Array.isArray(nav) ? nav : [];
     const footerExplicit = savedCards.filter(
-      (card) => card?.showInFooter === true || card?.showInFooter === "true",
+      (card) => card?.showInFooter === true || card?.showInFooter === "true"
     );
     const pool = footerExplicit.length > 0 ? footerExplicit : savedCards;
-    setCards(
-      pool.filter(
-        (card) => card && typeof (card.link || card.href) === "string",
-      ),
-    );
+    setCards(pool.filter((card) => card && typeof (card.link || card.href) === "string"));
   }, [footerData, nav]);
 
   function field(key, fallback = "") {
     return translate(content[key], language, defaultLanguage, fallback);
   }
 
-
-
   const links = cards
     .map((card, index) => ({
       id: card.id || card._id || `footer-link-${index}`,
       href: card.link || card.href || "/",
-      title:
-        translate(card.label || card.title, language, defaultLanguage) ||
-        card.name,
+      title: translate(card.label || card.title, language, defaultLanguage) || card.name,
     }))
     .filter((link) => link.title);
 
@@ -309,17 +280,18 @@ export default function KlinikoFooter({
     logo: typeof logo === "string" ? logo : logo?.url || "",
   };
   const names = navbarContent.brand;
-  const brand = typeof names === "string" ? stripHtml(names) :
-    [names?.[language], names?.[defaultLanguage], names?.en, ...Object.values(names || {})]
-      .map(stripHtml).find(Boolean) || "";
+  const brand =
+    typeof names === "string"
+      ? stripHtml(names)
+      : [names?.[language], names?.[defaultLanguage], names?.en, ...Object.values(names || {})]
+          .map(stripHtml)
+          .find(Boolean) || "";
   const address = field("contactAddress") || field("address");
   const addressLabel = field("contactAddressLabel") || "Our Location / Address";
   const email = field("contactEmail") || field("email");
-  const emailLabel =
-    field("contactEmailLabel") || field("emailLabel", "Email Address");
+  const emailLabel = field("contactEmailLabel") || field("emailLabel", "Email Address");
   const phone = field("contactPhone") || field("phone");
-  const phoneLabel =
-    field("contactPhoneLabel") || field("phoneLabel", "Call Anytime");
+  const phoneLabel = field("contactPhoneLabel") || field("phoneLabel", "Call Anytime");
   const description = field("description");
   const newsletterDescription = field("newsletterDescription");
   const emailPlaceholder = field("newsletterPlaceholder", "Email Address");
@@ -370,10 +342,7 @@ export default function KlinikoFooter({
   }
 
   return (
-    <footer
-      dir={direction}
-      className="relative isolate overflow-hidden bg-[#101E50] text-white"
-    >
+    <footer dir={direction} className="relative isolate overflow-hidden bg-[#101E50] text-white">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -387,12 +356,7 @@ export default function KlinikoFooter({
         {(address || email || phone) && (
           <div className="relative overflow-hidden rounded-[21px] bg-[#189CAF] px-5 py-7 sm:px-8 sm:py-9 lg:px-[42px] lg:py-[41px]">
             <div className="relative grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-[1.15fr_1.15fr_1fr] lg:items-center">
-              <ContactItem
-                icon={MapPinned}
-                label={addressLabel}
-                value={address}
-                address
-              />
+              <ContactItem icon={MapPinned} label={addressLabel} value={address} address />
 
               <ContactItem
                 icon={Mail}
@@ -420,7 +384,11 @@ export default function KlinikoFooter({
               aria-label={brand ? `${brand} home` : "Home"}
               className="flex w-full max-w-[390px] items-center rounded-md [&>div]:gap-2 sm:[&>div]:gap-2.5 [&_img]:h-[64px] [&_img]:w-[70px] sm:[&_img]:h-[76px] sm:[&_img]:w-[84px] [&>div>div]:h-[84px] [&_img+div>div]:w-max [&_img+div>div]:max-w-[125%] [&_img+div>div]:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2DBFD0]"
             >
-              <NavbarBrand content={brandContent} language={language} defaultLanguage={defaultLanguage} />
+              <NavbarBrand
+                content={brandContent}
+                language={language}
+                defaultLanguage={defaultLanguage}
+              />
             </Link>
 
             {description && (
@@ -443,9 +411,7 @@ export default function KlinikoFooter({
           />
 
           <div className="min-w-0">
-            <FooterHeading>
-              {field("newsletterTitle", "Newsletter")}
-            </FooterHeading>
+            <FooterHeading>{field("newsletterTitle", "Newsletter")}</FooterHeading>
 
             {newsletterDescription && (
               <p className="mb-5 text-[15px] font-medium text-[#F0F4FC] sm:text-[16px]">
@@ -453,10 +419,7 @@ export default function KlinikoFooter({
               </p>
             )}
 
-            <form
-              onSubmit={handleNewsletter}
-              className="flex flex-col items-start gap-[15px]"
-            >
+            <form onSubmit={handleNewsletter} className="flex flex-col items-start gap-[15px]">
               <label htmlFor="footer-newsletter-email" className="sr-only">
                 {emailPlaceholder}
               </label>
@@ -486,9 +449,7 @@ export default function KlinikoFooter({
                   className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#6255EC] via-[#327BD9] to-[#139DB3] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
                 />
                 <span className="relative">
-                  {isSubmitting
-                    ? "Subscribing..."
-                    : field("subscribeText", "Subscribe")}
+                  {isSubmitting ? "Subscribing..." : field("subscribeText", "Subscribe")}
                 </span>
               </motion.button>
 
@@ -496,9 +457,7 @@ export default function KlinikoFooter({
                 <p
                   role="status"
                   className={`text-[13px] leading-5 ${
-                    newsletterState.status === "error"
-                      ? "text-[#FFCFD0]"
-                      : "text-[#AEEEF7]"
+                    newsletterState.status === "error" ? "text-[#FFCFD0]" : "text-[#AEEEF7]"
                   }`}
                 >
                   {newsletterState.message}
@@ -514,8 +473,7 @@ export default function KlinikoFooter({
           <p className="text-[14px] leading-[1.6] font-medium text-white sm:text-[15px]">
             Copyright © {currentYear}{" "}
             {brand && <span className="font-bold text-[#20B2C5]">{brand}. </span>}All Rights
-            Reserved. Developed By{" "}
-            <span className="font-bold text-[#20B2C5]">NetHub</span>.
+            Reserved. Developed By <span className="font-bold text-[#20B2C5]">NetHub</span>.
           </p>
         </div>
       </div>

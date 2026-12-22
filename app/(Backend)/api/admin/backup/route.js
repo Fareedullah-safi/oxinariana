@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 
 import {
   requireDeletePermission,
@@ -8,203 +9,91 @@ import {
 
 import connectDB from "@/Lib/mongoDB";
 import Backup from "@/Models/Backup/Backup";
-import KlinikoSection from "@/Models/Kliniko/KlinikoSection";
-import KlinikoNavbar from "@/Models/KlinikoNavbar/KlinikoNavbar";
-import Page from "@/Models/Pages/Page";
+import { Section } from "@/Lib/admin/site";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// export const runtime = "nodejs";
+// export const dynamic = "force-dynamic";
 
 const MAX_AUTO_BACKUPS = 5;
 
-// Send the same response format your Backup Manager already uses.
-function reply(body, status = 200) {
-  return NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
-  });
-}
+// Same response format the Backup Manager already uses.
+const reply = (body, status = 200) =>
+  NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
-function isObject(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
-function isNavbar(value) {
-  return isObject(value?.content) && Array.isArray(value.cards);
-}
-
-// Older backups may also contain Bexon groups inside "sections".
-// Only this key belongs to the Kliniko section model.
-function getSavedSections(backup) {
-  return backup.sections?.klinikoSections ?? [];
-}
+const savedSections = (backup) => (Array.isArray(backup?.sections) ? backup.sections : []);
 
 // --------------------------------------------------
-// CREATE A BACKUP
+// CREATE
 // --------------------------------------------------
-
 async function createBackup({ name, note = "", kind = "manual" }) {
-  const [pages, navbar, sections] = await Promise.all([
-    Page.find({}).lean(),
-
-    KlinikoNavbar.findOne({ key: "main" })
-      .select("key content cards -_id")
-      .lean(),
-
-    KlinikoSection.find({}).select("section content cards -_id").lean(),
-  ]);
-
-  const backup = await Backup.create({
-    name,
-    note,
-    kind,
-    pages,
-    pageCount: pages.length,
-    navbar,
-    sections: {
-      klinikoSections: sections,
-    },
-  });
-
-  return backup;
+  const sections = await Section.find({}).select("key content cards -_id").lean();
+  const backup = await Backup.create({ name, note, kind, sections });
+  return backup.toObject();
 }
 
 // Keep the five most recent automatic safety backups.
 async function pruneAutoBackups() {
-  const oldBackups = await Backup.find({ kind: "auto" })
+  const old = await Backup.find({ kind: "auto" })
     .sort({ createdAt: -1, _id: -1 })
     .skip(MAX_AUTO_BACKUPS)
     .select("_id")
     .lean();
 
-  if (oldBackups.length > 0) {
-    await Backup.deleteMany({
-      _id: { $in: oldBackups.map((backup) => backup._id) },
-    });
-  }
+  if (old.length) await Backup.deleteMany({ _id: { $in: old.map((b) => b._id) } });
 }
 
 // --------------------------------------------------
-// CHECK A SNAPSHOT BEFORE CHANGING LIVE DATA
+// CHECK A SNAPSHOT BEFORE TOUCHING LIVE DATA
 // --------------------------------------------------
-
 async function checkSnapshot(backup) {
-  const pages = backup.pages ?? [];
-  const sections = getSavedSections(backup);
+  if (!Array.isArray(backup.sections)) throw new Error("Invalid backup format.");
 
-  if (!Array.isArray(pages) || !Array.isArray(sections)) {
-    throw new Error("The saved backup has an invalid format.");
-  }
+  const keys = new Set();
 
-  const pageIds = new Set();
-
-  for (const page of pages) {
-    if (!isObject(page) || !mongoose.isValidObjectId(page._id)) {
-      throw new Error("A saved page has an invalid ID.");
-    }
-
-    const id = String(page._id);
-
-    if (pageIds.has(id)) {
-      throw new Error("The backup contains a duplicate page ID.");
-    }
-
-    pageIds.add(id);
-
-    // Check the page model before replacing the live pages.
-    await new Page(page).validate();
-  }
-
-  const sectionNames = new Set();
-
-  for (const item of sections) {
+  for (const item of backup.sections) {
     if (
-      typeof item?.section !== "string" ||
-      !item.section.trim() ||
+      typeof item?.key !== "string" ||
+      !item.key.trim() ||
       !isObject(item.content) ||
       !Array.isArray(item.cards) ||
-      sectionNames.has(item.section)
+      keys.has(item.key)
     ) {
       throw new Error("The backup contains an invalid or duplicate section.");
     }
+    keys.add(item.key);
 
-    sectionNames.add(item.section);
-
-    await new KlinikoSection({
-      section: item.section,
-      content: item.content,
-      cards: item.cards,
-    }).validate();
+    await new Section({ key: item.key, content: item.content, cards: item.cards }).validate();
   }
 
-  if (pages.length === 0 && sections.length === 0 && !isNavbar(backup.navbar)) {
-    throw new Error(
-      "This backup has no pages, Kliniko navbar, or Kliniko sections.",
-    );
-  }
+  if (keys.size === 0) throw new Error("This backup has no sections.");
 }
 
 // --------------------------------------------------
-// RESTORE A BACKUP
+// RESTORE
 // --------------------------------------------------
-
+// Restores each saved section by key. Sections created later stay in place.
 async function restoreBackup(backup) {
-  const pages = backup.pages ?? [];
-  const sections = getSavedSections(backup);
-  const restored = [];
+  const items = savedSections(backup);
+  if (!items.length) return 0;
 
-  // An empty pages array skips pages, matching your existing route.
-  if (pages.length > 0) {
-    await Page.deleteMany({});
-    await Page.insertMany(pages);
-    restored.push(`${pages.length} pages`);
-  }
-
-  // Older Bexon navbar snapshots used a different structure.
-  // Only apply snapshots with Kliniko's content and cards fields.
-  if (isNavbar(backup.navbar)) {
-    await KlinikoNavbar.updateOne(
-      { key: "main" },
-      {
-        $set: {
-          content: backup.navbar.content,
-          cards: backup.navbar.cards,
-        },
-        $inc: { __v: 1 },
+  await Section.bulkWrite(
+    items.map((s) => ({
+      updateOne: {
+        filter: { key: s.key },
+        update: { $set: { content: s.content, cards: s.cards }, $inc: { revision: 1 } },
+        upsert: true,
       },
-      { upsert: true, runValidators: true },
-    );
+    }))
+  );
 
-    restored.push("navbar");
-  }
-
-  // Restore each saved section by name. Sections created later stay in place.
-  for (const item of sections) {
-    await KlinikoSection.updateOne(
-      { section: item.section },
-      {
-        $set: {
-          content: item.content,
-          cards: item.cards,
-        },
-        $inc: { revision: 1 },
-      },
-      { upsert: true, runValidators: true },
-    );
-  }
-
-  if (sections.length > 0) {
-    restored.push(`${sections.length} website sections`);
-  }
-
-  return restored;
+  return items.length;
 }
 
 // --------------------------------------------------
-// GET /api/admin/backup
-// List backups for the existing admin page.
+// GET /api/admin/backup  → list
 // --------------------------------------------------
-
 export async function GET() {
   try {
     const permission = await requireEditPermission();
@@ -212,8 +101,7 @@ export async function GET() {
 
     await connectDB();
 
-    // Return only the metadata needed by the backup list.
-    const backups = await Backup.aggregate([
+    const rows = await Backup.aggregate([
       { $sort: { createdAt: -1, _id: -1 } },
       {
         $project: {
@@ -222,29 +110,22 @@ export async function GET() {
           createdAt: 1,
           note: { $ifNull: ["$note", ""] },
           kind: { $ifNull: ["$kind", "manual"] },
-          pageCount: { $ifNull: ["$pageCount", 0] },
-          hasNavbar: {
-            $and: [
-              { $eq: [{ $type: "$navbar.content" }, "object"] },
-              { $isArray: "$navbar.cards" },
-            ],
-          },
           sectionKeys: {
             $map: {
-              input: {
-                $cond: [
-                  { $isArray: "$sections.klinikoSections" },
-                  "$sections.klinikoSections",
-                  [],
-                ],
-              },
-              as: "item",
-              in: "$$item.section",
+              input: { $cond: [{ $isArray: "$sections" }, "$sections", []] },
+              as: "s",
+              in: "$$s.key",
             },
           },
         },
       },
     ]);
+
+    const backups = rows.map((b) => ({
+      ...b,
+      pageCount: 0,
+      navbarSaved: b.sectionKeys.includes("navbar"),
+    }));
 
     return reply({ success: true, backups });
   } catch (error) {
@@ -254,17 +135,14 @@ export async function GET() {
 }
 
 // --------------------------------------------------
-// POST /api/admin/backup
-// Actions used by the admin page: create, restore, delete.
+// POST /api/admin/backup  → create | restore | delete
 // --------------------------------------------------
-
 export async function POST(request) {
   try {
     const permission = await requireEditPermission();
     if (!permission.authorized) return permission.response;
 
     let body;
-
     try {
       body = await request.json();
     } catch {
@@ -279,6 +157,7 @@ export async function POST(request) {
 
     await connectDB();
 
+    // ---------- create ----------
     if (action === "create") {
       const name = typeof body.name === "string" ? body.name.trim() : "";
       const note = typeof body.note === "string" ? body.note.trim() : "";
@@ -287,23 +166,27 @@ export async function POST(request) {
         return reply(
           {
             success: false,
-            message:
-              "Enter a name of 1–120 characters and a note of up to 240 characters.",
+            message: "Enter a name of 1–120 characters and a note of up to 240 characters.",
           },
-          400,
+          400
         );
       }
 
       const backup = await createBackup({ name, note });
-      const sectionCount = getSavedSections(backup).length;
-      const parts = [`${backup.pageCount} pages`, `${sectionCount} sections`];
+      const items = savedSections(backup);
 
-      if (backup.navbar) parts.push("navbar");
+      if (!items.length) {
+        await Backup.findByIdAndDelete(backup._id);
+        return reply(
+          { success: false, message: "Nothing to back up yet. Save at least one section first." },
+          400
+        );
+      }
 
       return reply({
         success: true,
-        navbarSaved: Boolean(backup.navbar),
-        message: `Backup created (${parts.join(" + ")}).`,
+        navbarSaved: items.some((s) => s.key === "navbar"),
+        message: `Backup created (${items.length} sections).`,
       });
     }
 
@@ -311,25 +194,20 @@ export async function POST(request) {
       return reply({ success: false, message: "Invalid backup ID." }, 400);
     }
 
+    // ---------- delete ----------
     if (action === "delete") {
       const deletePermission = await requireDeletePermission();
       if (!deletePermission.authorized) return deletePermission.response;
 
       const deleted = await Backup.findByIdAndDelete(backupId);
-
-      if (!deleted) {
-        return reply({ success: false, message: "Backup not found." }, 404);
-      }
+      if (!deleted) return reply({ success: false, message: "Backup not found." }, 404);
 
       return reply({ success: true, message: "Backup deleted successfully." });
     }
 
-    // Restore
+    // ---------- restore ----------
     const backup = await Backup.findById(backupId).lean();
-
-    if (!backup) {
-      return reply({ success: false, message: "Backup not found." }, 404);
-    }
+    if (!backup) return reply({ success: false, message: "Backup not found." }, 404);
 
     try {
       await checkSnapshot(backup);
@@ -338,16 +216,14 @@ export async function POST(request) {
       return reply(
         {
           success: false,
-          message:
-            "This backup has invalid data or no supported content. Restore cancelled.",
+          message: "This backup has invalid data or no supported content. Restore cancelled.",
         },
-        422,
+        422
       );
     }
 
     // Save the current site before the first live write.
     let safety;
-
     try {
       safety = await createBackup({
         name: `Auto: before restoring "${backup.name}"`.slice(0, 120),
@@ -357,40 +233,33 @@ export async function POST(request) {
     } catch (error) {
       console.error("Safety backup:", error);
       return reply(
-        {
-          success: false,
-          message: "Could not create the safety backup. Restore cancelled.",
-        },
-        500,
+        { success: false, message: "Could not create the safety backup. Restore cancelled." },
+        500
       );
     }
 
-    let restored;
-
+    let count;
     try {
-      restored = await restoreBackup(backup);
+      count = await restoreBackup(backup);
     } catch (error) {
       console.error("Backup restore:", error);
-
       try {
         await restoreBackup(safety);
-
         return reply(
           {
             success: false,
             message: `Restore failed. Saved records from "${safety.name}" were reapplied. Check the site before retrying.`,
           },
-          500,
+          500
         );
       } catch (rollbackError) {
         console.error("Safety restore:", rollbackError);
-
         return reply(
           {
             success: false,
             message: `Restore and recovery both failed. The safety backup is "${safety.name}".`,
           },
-          500,
+          500
         );
       }
     }
@@ -402,18 +271,15 @@ export async function POST(request) {
       console.error("Automatic backup cleanup:", error);
     }
 
+    // Make the public site show the restored content immediately.
+    revalidatePath("/", "layout");
+
     return reply({
       success: true,
-      message: `Restored ${restored.join(" + ")}. Safety backup: "${safety.name}".`,
+      message: `Restored ${count} website sections. Safety backup: "${safety.name}".`,
     });
   } catch (error) {
     console.error("Backup POST:", error);
-    return reply(
-      {
-        success: false,
-        message: "Backup request failed. Check the server logs.",
-      },
-      500,
-    );
+    return reply({ success: false, message: "Backup request failed. Check the server logs." }, 500);
   }
 }

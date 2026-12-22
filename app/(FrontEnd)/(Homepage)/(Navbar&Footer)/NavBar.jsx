@@ -1,7 +1,7 @@
 "use client";
 
 import { fixHtml, hasText } from "@/Lib/sanitizeText";
-import { useKlinikoLanguage } from "@/app/Components/Admin/Kliniko/KlinikoLanguageProvider";
+import { useKlinikoLanguage } from "@/app/components/Admin/web-admin-tool/KlinikoLanguageProvider";
 import { ChevronDown, ChevronsRight, Menu, Search, X } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import Link from "next/link";
@@ -55,9 +55,7 @@ function getBrandMarkup(value, language, defaultLanguage) {
   }
 
   if (value && typeof value === "object") {
-    const first = Object.values(value).find(
-      (text) => typeof text === "string" && text.trim(),
-    );
+    const first = Object.values(value).find((text) => typeof text === "string" && text.trim());
     if (first) return cleanBrand(first);
   }
 
@@ -83,14 +81,7 @@ function getText(value, language, defaultLanguage, fallback = "") {
 function isBlankParent(parentId) {
   if (!parentId) return true;
   const s = String(parentId).trim().toLowerCase();
-  return (
-    s === "" ||
-    s === "none" ||
-    s === "null" ||
-    s === "undefined" ||
-    s === "0" ||
-    s === "root"
-  );
+  return s === "" || s === "none" || s === "null" || s === "undefined" || s === "0" || s === "root";
 }
 
 function buildMenu(cards) {
@@ -115,11 +106,7 @@ function buildMenu(cards) {
   const children = [];
 
   for (const item of items) {
-    if (
-      !item.parentId ||
-      !allIds.has(item.parentId) ||
-      item.parentId === item.id
-    ) {
+    if (!item.parentId || !allIds.has(item.parentId) || item.parentId === item.id) {
       parents.push(item);
     } else {
       children.push(item);
@@ -145,12 +132,7 @@ function routePath(href) {
 
   const link = href.trim();
 
-  if (
-    !link.startsWith("/") ||
-    link.startsWith("//") ||
-    link.includes("#") ||
-    link.includes("?")
-  ) {
+  if (!link.startsWith("/") || link.startsWith("//") || link.includes("#") || link.includes("?")) {
     return "";
   }
 
@@ -197,10 +179,7 @@ function KlinikoLogo() {
         <rect x="31" y="4" width="27" height="73" rx="5" fill="#149FB3" />
         <rect x="8" y="26" width="73" height="27" rx="5" fill="#149FB3" />
 
-        <path
-          d="M32 77C27 49 41 36 75 26C75 49 67 66 43 70C40 72 36 75 32 77Z"
-          fill="#5D52E8"
-        />
+        <path d="M32 77C27 49 41 36 75 26C75 49 67 66 43 70C40 72 36 75 32 77Z" fill="#5D52E8" />
 
         <path
           d="M33 78C34 60 46 49 64 42"
@@ -210,18 +189,11 @@ function KlinikoLogo() {
           strokeLinecap="round"
         />
       </svg>
-
     </span>
   );
 }
 
-function NavbarMenu({
-  parents,
-  active,
-  translated,
-  mobile = false,
-  onNavigate,
-}) {
+function NavbarMenu({ parents, active, translated, mobile = false, onNavigate }) {
   const menuRef = useRef(null);
   const menuId = useId();
 
@@ -282,9 +254,7 @@ function NavbarMenu({
     <ul
       ref={menuRef}
       className={
-        mobile
-          ? "flex flex-col gap-1"
-          : "hidden h-full items-stretch overflow-visible xl:flex"
+        mobile ? "flex flex-col gap-1" : "hidden h-full items-stretch overflow-visible xl:flex"
       }
     >
       {parents.map((parent) => {
@@ -314,19 +284,13 @@ function NavbarMenu({
               if (pinnedId === parent.id) return;
 
               if (!event.currentTarget.contains(document.activeElement)) {
-                setOpenId((current) =>
-                  current === parent.id ? null : current,
-                );
+                setOpenId((current) => (current === parent.id ? null : current));
               }
             }}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) {
-                setOpenId((current) =>
-                  current === parent.id ? null : current,
-                );
-                setPinnedId((current) =>
-                  current === parent.id ? null : current,
-                );
+                setOpenId((current) => (current === parent.id ? null : current));
+                setPinnedId((current) => (current === parent.id ? null : current));
               }
             }}
             onKeyDown={(event) => {
@@ -357,22 +321,12 @@ function NavbarMenu({
               data-parent-controls
               className={`relative flex items-center transition-colors ${
                 mobile ? "rounded-lg" : "h-full"
-              } ${
-                parentActive
-                  ? "bg-[#142A55]"
-                  : expanded
-                    ? "bg-white/10"
-                    : "hover:bg-white/5"
-              }`}
+              } ${parentActive ? "bg-[#142A55]" : expanded ? "bg-white/10" : "hover:bg-white/5"}`}
             >
               <Link
                 href={parent.link || "/"}
                 onClick={navigate}
-                aria-current={
-                  active.exact && active.itemId === parent.id
-                    ? "page"
-                    : undefined
-                }
+                aria-current={active.exact && active.itemId === parent.id ? "page" : undefined}
                 className={`flex items-center font-semibold whitespace-nowrap text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white ${
                   mobile
                     ? "min-h-12 flex-1 px-4 text-base"
@@ -409,9 +363,7 @@ function NavbarMenu({
                     size={16}
                     strokeWidth={2.4}
                     aria-hidden="true"
-                    className={`motion-safe:transition-transform ${
-                      expanded ? "rotate-180" : ""
-                    }`}
+                    className={`motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`}
                   />
                 </button>
               )}
@@ -447,9 +399,7 @@ function NavbarMenu({
                       <Link
                         href={child.link || "/"}
                         onClick={navigate}
-                        aria-current={
-                          current && active.exact ? "page" : undefined
-                        }
+                        aria-current={current && active.exact ? "page" : undefined}
                         className={`group flex min-h-11 items-center gap-2.5 rounded-md px-3 py-2 text-[15px] leading-snug font-semibold outline-offset-[-2px] transition-colors hover:bg-[#EDF8F9] focus-visible:bg-[#EDF8F9] focus-visible:outline-2 focus-visible:outline-[#159FB4] 2xl:text-[16px] ${
                           current ? "bg-[#EDF8F9] text-[#104650]" : ""
                         }`}
@@ -494,8 +444,11 @@ export function NavbarBrand({ content = {}, language = "en", defaultLanguage = "
     const copy = text.current;
     if (!box || !copy) return;
     function fit() {
-      const scale = Math.min(1, box.clientHeight / Math.max(1, copy.offsetHeight),
-        box.clientWidth / Math.max(1, copy.scrollWidth));
+      const scale = Math.min(
+        1,
+        box.clientHeight / Math.max(1, copy.offsetHeight),
+        box.clientWidth / Math.max(1, copy.scrollWidth)
+      );
       copy.style.transform = scale < 1 ? `scale(${scale})` : "";
     }
     fit();
@@ -517,8 +470,14 @@ export function NavbarBrand({ content = {}, language = "en", defaultLanguage = "
       ) : (
         <KlinikoLogo />
       )}
-      <div ref={frame} className="flex h-[72px] min-w-0 flex-1 items-center overflow-hidden lg:h-[94px] 2xl:h-[132px]">
-        <div ref={text} className="flex w-full min-w-0 origin-left flex-col gap-[3px] break-words rtl:origin-right [&_p]:m-0 [&_h1]:text-[2rem] [&_h2]:text-[1.5rem] [&_h3]:text-[1.25rem] [&_.ql-align-center]:text-center [&_.ql-align-right]:text-right [&_.ql-align-left]:text-left">
+      <div
+        ref={frame}
+        className="flex h-[72px] min-w-0 flex-1 items-center overflow-hidden lg:h-[94px] 2xl:h-[132px]"
+      >
+        <div
+          ref={text}
+          className="flex w-full min-w-0 origin-left flex-col gap-[3px] break-words rtl:origin-right [&_p]:m-0 [&_h1]:text-[2rem] [&_h2]:text-[1.5rem] [&_h3]:text-[1.25rem] [&_.ql-align-center]:text-center [&_.ql-align-right]:text-right [&_.ql-align-left]:text-left"
+        >
           <div
             className="text-[15px] leading-tight font-extrabold tracking-[-0.035em] text-white sm:text-lg xl:text-xl 2xl:text-[24px]"
             dangerouslySetInnerHTML={{ __html: title || "Website" }}
@@ -657,9 +616,7 @@ export function NavBar({ initialData = null }) {
 
   const content = navbar?.content || {};
   const rawCards =
-    Array.isArray(navbar?.cards) && navbar.cards.length > 0
-      ? navbar.cards
-      : FALLBACK_ITEMS;
+    Array.isArray(navbar?.cards) && navbar.cards.length > 0 ? navbar.cards : FALLBACK_ITEMS;
   const parents = buildMenu(rawCards);
   const active = getActiveMenu(parents, pathname);
 
@@ -701,7 +658,11 @@ export function NavBar({ initialData = null }) {
               aria-label={`${translated(content.brand, "Website")} Home`}
               className="group relative flex min-w-0 flex-1 items-center px-3 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:px-5 xl:w-[28.6%] xl:flex-initial 2xl:px-[2%]"
             >
-              <NavbarBrand content={content} language={language} defaultLanguage={defaultLanguage} />
+              <NavbarBrand
+                content={content}
+                language={language}
+                defaultLanguage={defaultLanguage}
+              />
             </Link>
 
             <NavbarMenu
@@ -772,25 +733,15 @@ export function NavBar({ initialData = null }) {
                 {translated(content.searchTitle, "What are you looking for?")}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                {translated(
-                  content.searchSubtitle,
-                  "Search services, pages and articles.",
-                )}
+                {translated(content.searchSubtitle, "Search services, pages and articles.")}
               </p>
 
-              <form
-                role="search"
-                onSubmit={handleSearch}
-                className="mt-4 flex gap-2"
-              >
+              <form role="search" onSubmit={handleSearch} className="mt-4 flex gap-2">
                 <input
                   ref={searchInputRef}
                   type="search"
                   aria-label="Search website"
-                  placeholder={translated(
-                    content.searchPlaceholder,
-                    "Search...",
-                  )}
+                  placeholder={translated(content.searchPlaceholder, "Search...")}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   className="h-11 min-w-0 flex-1 rounded-full border border-slate-300 px-4 text-sm outline-none focus:border-[#139FB4] focus:ring-2 focus:ring-[#139FB4]/20"

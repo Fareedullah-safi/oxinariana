@@ -1,22 +1,13 @@
 import mongoose from "mongoose";
 
-const backupSchema = new mongoose.Schema(
+const schema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
-    note: { type: String, default: "", trim: true, maxlength: 240 },
+    note: { type: String, default: "", maxlength: 240 },
     kind: { type: String, enum: ["manual", "auto"], default: "manual" },
-    pages: { type: [mongoose.Schema.Types.Mixed], default: [] },
-    pageCount: { type: Number, default: 0 },
-    navbar: { type: mongoose.Schema.Types.Mixed, default: null },
-    // ★ Added sections field to store Sliders, CTA, Projects, etc.
-    sections: { type: mongoose.Schema.Types.Mixed, default: {} },
+    sections: { type: [mongoose.Schema.Types.Mixed], default: [] }, // [{ key, content, cards }]
   },
-  { timestamps: true, minimize: false },
+  { timestamps: true }
 );
 
-// In development, rebuild the model so schema changes are never ignored.
-if (process.env.NODE_ENV !== "production" && mongoose.models.Backup) {
-  delete mongoose.models.Backup;
-}
-
-export default mongoose.models.Backup || mongoose.model("Backup", backupSchema);
+export default mongoose.models.Backup || mongoose.model("Backup", schema);

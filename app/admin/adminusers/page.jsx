@@ -23,7 +23,7 @@ import {
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import Spinner from "../../Components/Admin/Spinner";
+import Spinner from "../../components/Admin/Spinner";
 
 /* ==========================================================================
    PERMISSION HELPERS
@@ -145,16 +145,7 @@ const CLASSES = {
 /* ==========================================================================
    SUB-COMPONENTS
    ========================================================================== */
-function PwdInput({
-  id,
-  label,
-  name,
-  val,
-  holder,
-  onChange,
-  showPassword,
-  togglePassword,
-}) {
+function PwdInput({ id, label, name, val, holder, onChange, showPassword, togglePassword }) {
   return (
     <div>
       <label htmlFor={id} className={CLASSES.label}>
@@ -231,8 +222,7 @@ export default function AdminUsersPage() {
     upload: false,
   });
 
-  const toggleLoad = (key, val) =>
-    setLoadState((previous) => ({ ...previous, [key]: val }));
+  const toggleLoad = (key, val) => setLoadState((previous) => ({ ...previous, [key]: val }));
 
   /* --------------------------- THEME WATCHER ------------------------- */
   useEffect(() => {
@@ -325,8 +315,7 @@ export default function AdminUsersPage() {
           if (!isMounted) return;
 
           if (res.data?.success) {
-            const profile =
-              res.data.profile || res.data.data || res.data.admin || null;
+            const profile = res.data.profile || res.data.data || res.data.admin || null;
 
             if (profile) {
               setProfileData({
@@ -366,10 +355,7 @@ export default function AdminUsersPage() {
   /* ------------------------ CLOSE ROLE MENU ------------------------- */
   useEffect(() => {
     const clickOut = (event) => {
-      if (
-        roleDropdownRef.current &&
-        !roleDropdownRef.current.contains(event.target)
-      ) {
+      if (roleDropdownRef.current && !roleDropdownRef.current.contains(event.target)) {
         setRoleDropdownOpen(false);
       }
     };
@@ -386,7 +372,7 @@ export default function AdminUsersPage() {
         ...previous,
         [event.target.name]: event.target.value,
       })),
-    [],
+    []
   );
 
   const handlePasswordChange = useCallback(
@@ -395,7 +381,7 @@ export default function AdminUsersPage() {
         ...previous,
         [event.target.name]: event.target.value,
       })),
-    [],
+    []
   );
 
   const togglePassword = useCallback(
@@ -404,7 +390,7 @@ export default function AdminUsersPage() {
         ...previous,
         [id]: !previous[id],
       })),
-    [],
+    []
   );
 
   const openCloudinary = useCallback(async () => {
@@ -469,7 +455,7 @@ export default function AdminUsersPage() {
         if (["queues-end", "close"].includes(res?.event)) {
           toggleLoad("upload", false);
         }
-      },
+      }
     );
 
     widgetRef.current.open();
@@ -497,7 +483,7 @@ export default function AdminUsersPage() {
           imageUrl: profileData.image,
           publicId: profileData.publicId,
         },
-        { withCredentials: true },
+        { withCredentials: true }
       );
 
       if (res.data.success) {
@@ -520,12 +506,7 @@ export default function AdminUsersPage() {
 
     if (!allowed) return;
 
-    if (
-      !addAdmin.name.trim() ||
-      !addAdmin.email.trim() ||
-      !addAdmin.password ||
-      !addAdmin.role
-    ) {
+    if (!addAdmin.name.trim() || !addAdmin.email.trim() || !addAdmin.password || !addAdmin.role) {
       return toast.error("Fill all fields.");
     }
 
@@ -544,7 +525,7 @@ export default function AdminUsersPage() {
           password: addAdmin.password,
           role: addAdmin.role,
         },
-        { withCredentials: true },
+        { withCredentials: true }
       );
 
       if (res.data.success) {
@@ -581,7 +562,7 @@ export default function AdminUsersPage() {
           currentPassword: changePassword.currentPassword,
           newPassword: changePassword.newPassword,
         },
-        { withCredentials: true },
+        { withCredentials: true }
       );
 
       if (res.data.success) {
@@ -635,9 +616,7 @@ export default function AdminUsersPage() {
             <span>Administration</span>
             <span className="opacity-50">/</span>
 
-            <span className="font-medium text-[var(--foreground)]">
-              User Security
-            </span>
+            <span className="font-medium text-[var(--foreground)]">User Security</span>
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -650,13 +629,10 @@ export default function AdminUsersPage() {
                 </span>
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Admin Management
-              </h1>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin Management</h1>
 
               <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">
-                Manage your profile, administrator accounts, and password
-                security.
+                Manage your profile, administrator accounts, and password security.
               </p>
             </div>
           </div>
@@ -764,8 +740,7 @@ export default function AdminUsersPage() {
                           </h3>
 
                           <p className="mt-1.5 text-xs text-[var(--muted)]">
-                            JPG, PNG or WEBP • Maximum 5 MB • Square images look
-                            best
+                            JPG, PNG or WEBP • Maximum 5 MB • Square images look best
                           </p>
 
                           {!profileData.image && (
@@ -779,9 +754,7 @@ export default function AdminUsersPage() {
                             <button
                               type="button"
                               onClick={openCloudinary}
-                              disabled={
-                                !widgetReady || loadState.upload || checking
-                              }
+                              disabled={!widgetReady || loadState.upload || checking}
                               className={CLASSES.btn}
                             >
                               {loadState.upload || checking ? (
@@ -868,9 +841,7 @@ export default function AdminUsersPage() {
                     </div>
 
                     <div>
-                      <h2 className="text-lg font-bold">
-                        Create Administrator
-                      </h2>
+                      <h2 className="text-lg font-bold">Create Administrator</h2>
                     </div>
                   </div>
 
@@ -880,19 +851,14 @@ export default function AdminUsersPage() {
                     </div>
                   ) : !isSuperAdmin ? (
                     <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 px-6 py-16 text-center">
-                      <ShieldAlert
-                        size={48}
-                        className="text-red-500 opacity-70"
-                      />
+                      <ShieldAlert size={48} className="text-red-500 opacity-70" />
 
-                      <h3 className="text-lg font-bold text-red-500">
-                        Access Denied
-                      </h3>
+                      <h3 className="text-lg font-bold text-red-500">Access Denied</h3>
 
                       <p className="max-w-md text-sm text-[var(--muted)]">
-                        Only <b className="text-red-500">Super Admin</b> can
-                        create new administrator accounts. Please contact your
-                        Super Admin if you need to add a new user.
+                        Only <b className="text-red-500">Super Admin</b> can create new
+                        administrator accounts. Please contact your Super Admin if you need to add a
+                        new user.
                       </p>
                     </div>
                   ) : (
@@ -958,14 +924,11 @@ export default function AdminUsersPage() {
                           className={`${CLASSES.input} flex w-full items-center justify-between text-left`}
                         >
                           <span>
-                            {roles.find((role) => role.value === addAdmin.role)
-                              ?.label || "Select role"}
+                            {roles.find((role) => role.value === addAdmin.role)?.label ||
+                              "Select role"}
                           </span>
 
-                          <ChevronDown
-                            size={18}
-                            className={roleDropdownOpen ? "rotate-180" : ""}
-                          />
+                          <ChevronDown size={18} className={roleDropdownOpen ? "rotate-180" : ""} />
                         </button>
 
                         {roleDropdownOpen && (
@@ -990,10 +953,7 @@ export default function AdminUsersPage() {
                                 <span>{role.label}</span>
 
                                 {addAdmin.role === role.value && (
-                                  <Check
-                                    size={17}
-                                    className="text-[var(--accent)]"
-                                  />
+                                  <Check size={17} className="text-[var(--accent)]" />
                                 )}
                               </button>
                             ))}
@@ -1002,11 +962,7 @@ export default function AdminUsersPage() {
                       </div>
 
                       <div className="flex flex-col-reverse gap-3 border-t border-[var(--border)] pt-6 sm:flex-row sm:justify-end">
-                        <button
-                          type="submit"
-                          disabled={loadState.creating}
-                          className={CLASSES.btn}
-                        >
+                        <button type="submit" disabled={loadState.creating} className={CLASSES.btn}>
                           <UserPlus size={17} />
                           {loadState.creating ? "Creating..." : "Create Admin"}
                         </button>
@@ -1053,11 +1009,7 @@ export default function AdminUsersPage() {
                     />
 
                     <div className="flex flex-col-reverse gap-3 border-t border-[var(--border)] pt-6 sm:flex-row sm:justify-end">
-                      <button
-                        type="submit"
-                        disabled={loadState.password}
-                        className={CLASSES.btn}
-                      >
+                      <button type="submit" disabled={loadState.password} className={CLASSES.btn}>
                         <LockKeyhole size={17} />
                         {loadState.password ? "Updating..." : "Update Password"}
                       </button>
@@ -1084,9 +1036,7 @@ export default function AdminUsersPage() {
                   </span>
 
                   <h3 className="mt-2 text-lg font-bold">
-                    {activeTab === "profile"
-                      ? "Profile Management"
-                      : "Account Management"}
+                    {activeTab === "profile" ? "Profile Management" : "Account Management"}
                   </h3>
 
                   <p className="mt-2 text-sm text-[var(--muted)]">
@@ -1111,14 +1061,9 @@ export default function AdminUsersPage() {
                         ]
                     ).map((item) => (
                       <li key={item} className="group flex items-start gap-2.5">
-                        <CheckCircle2
-                          size={17}
-                          className="mt-0.5 shrink-0 text-[var(--accent)]"
-                        />
+                        <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[var(--accent)]" />
 
-                        <span className="text-sm text-[var(--muted)]">
-                          {item}
-                        </span>
+                        <span className="text-sm text-[var(--muted)]">{item}</span>
                       </li>
                     ))}
                   </ul>

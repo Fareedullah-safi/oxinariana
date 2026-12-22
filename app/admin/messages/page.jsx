@@ -1,7 +1,7 @@
 ﻿// app/admin/message/page.jsx
 "use client";
 
-import Spinner from "@/app/Components/Admin/Spinner";
+import Spinner from "@/app/components/Admin/Spinner";
 import {
   AlertCircle,
   Clock,
@@ -65,9 +65,7 @@ export default function AdminMessagesPage() {
         throw new Error(result.message || "Failed to load inquiries.");
       }
 
-      const items = Array.isArray(result)
-        ? result
-        : result.messages || result.data || [];
+      const items = Array.isArray(result) ? result : result.messages || result.data || [];
 
       setMessages(items);
     } catch (err) {
@@ -91,7 +89,7 @@ export default function AdminMessagesPage() {
   // Delete message handler
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to permanently delete this message?",
+      "Are you sure you want to permanently delete this message?"
     );
     if (!confirmDelete) return;
 
@@ -103,10 +101,9 @@ export default function AdminMessagesPage() {
       });
 
       if (res.status === 404) {
-        res = await fetch(
-          `/api/admin/kliniko-appointments?id=${encodeURIComponent(id)}`,
-          { method: "DELETE" },
-        );
+        res = await fetch(`/api/admin/kliniko-appointments?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
       }
 
       const result = await res.json();
@@ -237,8 +234,7 @@ export default function AdminMessagesPage() {
               msg.email?.split("@")[0] ||
               "Patient Inquiry";
 
-            const serviceName =
-              msg.service || msg.department || "General Consultation";
+            const serviceName = msg.service || msg.department || "General Consultation";
 
             const dateString = formatDate(msg.createdAt || msg.date);
             const isDeleting = deletingId === msg._id;
@@ -299,9 +295,7 @@ export default function AdminMessagesPage() {
                         <MessageSquare className="h-3 w-3 text-[#0d9990] dark:text-teal-400" />
                         <span>Message:</span>
                       </div>
-                      <p className="leading-relaxed whitespace-pre-wrap">
-                        {msg.message}
-                      </p>
+                      <p className="leading-relaxed whitespace-pre-wrap">{msg.message}</p>
                     </div>
                   )}
                 </div>

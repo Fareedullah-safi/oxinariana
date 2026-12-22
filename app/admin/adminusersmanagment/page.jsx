@@ -1,6 +1,6 @@
 "use client";
 
-import Spinner from "@/app/Components/Admin/Spinner";
+import Spinner from "@/app/components/Admin/Spinner";
 import axios from "axios";
 import {
   Eye,
@@ -167,13 +167,9 @@ export default function AdminsManager() {
     if (newRole !== "super-admin") {
       const target = admins.find((u) => u._id === id);
       if ((target?.role || "viewer") === "super-admin") {
-        const superCount = admins.filter(
-          (u) => (u.role || "viewer") === "super-admin",
-        ).length;
+        const superCount = admins.filter((u) => (u.role || "viewer") === "super-admin").length;
         if (superCount <= 1) {
-          toast.error(
-            "Cannot demote the last Super Admin. Assign another first.",
-          );
+          toast.error("Cannot demote the last Super Admin. Assign another first.");
           return;
         }
       }
@@ -183,16 +179,10 @@ export default function AdminsManager() {
     try {
       const res = await axios.patch(API_URL, { id, role: newRole });
       if (!res.data?.success) throw new Error(res.data?.msg || "Update failed");
-      setAdmins((prev) =>
-        prev.map((u) =>
-          u._id === id ? { ...u, role: res.data.data.role } : u,
-        ),
-      );
+      setAdmins((prev) => prev.map((u) => (u._id === id ? { ...u, role: res.data.data.role } : u)));
       toast.success(`Role updated to "${newRole}"`);
     } catch (e) {
-      toast.error(
-        e.response?.data?.msg || e.message || "Failed to update role",
-      );
+      toast.error(e.response?.data?.msg || e.message || "Failed to update role");
       loadAdmins();
     } finally {
       setSavingId(null);
@@ -213,13 +203,9 @@ export default function AdminsManager() {
     // ★ SECURITY: block deleting the last super-admin
     const target = admins.find((u) => u._id === id);
     if ((target?.role || "viewer") === "super-admin") {
-      const superCount = admins.filter(
-        (u) => (u.role || "viewer") === "super-admin",
-      ).length;
+      const superCount = admins.filter((u) => (u.role || "viewer") === "super-admin").length;
       if (superCount <= 1) {
-        toast.error(
-          "Cannot delete the last Super Admin. Assign another first.",
-        );
+        toast.error("Cannot delete the last Super Admin. Assign another first.");
         return;
       }
     }
@@ -231,9 +217,7 @@ export default function AdminsManager() {
       setAdmins((prev) => prev.filter((u) => u._id !== id));
       toast.success("Admin deleted successfully.");
     } catch (e) {
-      toast.error(
-        e.response?.data?.msg || e.message || "Failed to delete admin",
-      );
+      toast.error(e.response?.data?.msg || e.message || "Failed to delete admin");
     } finally {
       setDeletingId(null);
     }
@@ -244,8 +228,7 @@ export default function AdminsManager() {
     const allowed = await requireSuperAdmin("reset passwords");
     if (!allowed) return;
 
-    if (!reset?.password || reset.password.length < 6)
-      return toast.error("Min 6 characters.");
+    if (!reset?.password || reset.password.length < 6) return toast.error("Min 6 characters.");
     setReset((r) => ({ ...r, loading: true }));
     try {
       const res = await axios.patch(API_URL, {
@@ -256,9 +239,7 @@ export default function AdminsManager() {
       toast.success(`Password reset for "${reset.name}".`);
       setReset(null);
     } catch (e) {
-      toast.error(
-        e.response?.data?.msg || e.message || "Failed to reset password.",
-      );
+      toast.error(e.response?.data?.msg || e.message || "Failed to reset password.");
       setReset((r) => ({ ...r, loading: false }));
     }
   };
@@ -287,8 +268,8 @@ export default function AdminsManager() {
             <ShieldAlert size={48} className="text-red-500 opacity-70" />
             <h2 className="text-lg font-bold text-red-500">Access Denied</h2>
             <p className="max-w-md text-sm text-[var(--muted)]">
-              You don&apos;t have permission to manage admin users. Only
-              authorized administrators can view and edit this page.
+              You don&apos;t have permission to manage admin users. Only authorized administrators
+              can view and edit this page.
             </p>
           </div>
         </div>
@@ -311,8 +292,7 @@ export default function AdminsManager() {
           {!isSuperAdmin && (
             <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-600">
               <ShieldAlert size={16} />
-              You are viewing in read-only mode. Only Super Admin can make
-              changes.
+              You are viewing in read-only mode. Only Super Admin can make changes.
             </div>
           )}
         </header>
@@ -338,9 +318,7 @@ export default function AdminsManager() {
                     <th className="px-4 py-3 font-semibold">Email</th>
                     <th className="px-4 py-3 font-semibold">Role</th>
                     <th className="px-4 py-3 font-semibold">Created</th>
-                    <th className="px-4 py-3 text-right font-semibold sm:px-6">
-                      Actions
-                    </th>
+                    <th className="px-4 py-3 text-right font-semibold sm:px-6">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -375,13 +353,10 @@ export default function AdminsManager() {
                               <select
                                 value={currentRole}
                                 // ★ Disabled if not super admin
-                                disabled={
-                                  savingId === user._id || !isSuperAdmin
-                                }
+                                disabled={savingId === user._id || !isSuperAdmin}
                                 onChange={(e) => {
                                   const val = e.target.value;
-                                  if (val !== currentRole)
-                                    handleRoleChange(user._id, val);
+                                  if (val !== currentRole) handleRoleChange(user._id, val);
                                 }}
                                 className="cursor-pointer rounded-xl border-2 border-[var(--accent)]/30 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--foreground)] shadow-sm transition-all outline-none hover:border-[var(--accent)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/20 disabled:cursor-not-allowed disabled:opacity-50"
                               >
@@ -405,9 +380,7 @@ export default function AdminsManager() {
                           </div>
                         </td>
                         <td className="px-4 py-4 text-xs text-[var(--muted)]">
-                          {user.createdAt
-                            ? new Date(user.createdAt).toLocaleDateString()
-                            : "—"}
+                          {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}
                         </td>
                         <td className="px-4 py-4 text-right sm:px-6">
                           <div className="flex items-center justify-end gap-1">
@@ -433,9 +406,7 @@ export default function AdminsManager() {
                             <button
                               type="button"
                               // ★ Disabled if not super admin
-                              disabled={
-                                deletingId === user._id || !isSuperAdmin
-                              }
+                              disabled={deletingId === user._id || !isSuperAdmin}
                               onClick={() => handleDelete(user._id, user.name)}
                               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                             >
@@ -460,9 +431,8 @@ export default function AdminsManager() {
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
           <Shield size={15} className="text-[var(--accent)]" />
           <span>
-            <b>Super Admin</b>: Full system access · <b>Admin</b>: Manage
-            content & media · <b>Editor</b>: Edit content · <b>Viewer</b>:
-            Read-only access
+            <b>Super Admin</b>: Full system access · <b>Admin</b>: Manage content & media ·{" "}
+            <b>Editor</b>: Edit content · <b>Viewer</b>: Read-only access
           </span>
         </div>
       </div>
@@ -484,19 +454,14 @@ export default function AdminsManager() {
             </button>
             <h3 className="mb-1 text-lg font-bold">Reset Password</h3>
             <p className="mb-5 text-xs text-[var(--muted)]">
-              New password for{" "}
-              <b className="text-[var(--foreground)]">{reset.name}</b>
+              New password for <b className="text-[var(--foreground)]">{reset.name}</b>
             </p>
-            <div className="mb-2 text-xs text-[var(--muted)]">
-              Email: {reset.email}
-            </div>
+            <div className="mb-2 text-xs text-[var(--muted)]">Email: {reset.email}</div>
             <div className="relative mb-5">
               <input
                 type={reset.show ? "text" : "password"}
                 value={reset.password}
-                onChange={(e) =>
-                  setReset((r) => ({ ...r, password: e.target.value }))
-                }
+                onChange={(e) => setReset((r) => ({ ...r, password: e.target.value }))}
                 onKeyDown={(e) => e.key === "Enter" && submitReset()}
                 placeholder="New password (min 6 chars)"
                 disabled={reset.loading}
@@ -524,9 +489,7 @@ export default function AdminsManager() {
               <button
                 type="button"
                 onClick={submitReset}
-                disabled={
-                  reset.loading || reset.password.length < 6 || !isSuperAdmin
-                }
+                disabled={reset.loading || reset.password.length < 6 || !isSuperAdmin}
                 className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 {reset.loading ? (
