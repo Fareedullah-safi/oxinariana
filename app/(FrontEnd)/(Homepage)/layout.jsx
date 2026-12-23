@@ -19,6 +19,7 @@ export default function RootLayout({ children }) {
           id="theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeScript }}
+          suppressHydrationWarning
         />
       </head>
       <body className="min-h-dvh bg-site-bg text-site-text antialiased">{children}</body>

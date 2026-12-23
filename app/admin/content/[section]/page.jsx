@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Save,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import {
@@ -141,39 +142,64 @@ function GalleryField({ f, value, onChange }) {
   );
 }
 
+/* one video: upload from PC → saved in public/videos → old one deleted by the server */
+const VIDEO_MAX = 100 * 1024 * 1024; // 100 MB
+
 function VideoField({ value, onChange }) {
-  const [files, setFiles] = useState([]);
-  useEffect(() => {
-    api("/api/sections/_media?dir=videos")
-      .then((j) => setFiles(Array.isArray(j) ? j : []))
-      .catch(() => {});
-  }, []);
-  const options = value && !files.includes(value) ? [value, ...files] : files;
+  const { section } = useParams(); // "home" on /admin/content/home
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+
+  async function upload(e) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // lets you pick the same file again
+    if (!file || busy) return;
+
+    if (!/^video\/(mp4|webm)$/.test(file.type)) return toast.error("Only MP4 or WebM videos");
+    if (file.size > VIDEO_MAX) return toast.error("Video is larger than 100 MB");
+
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("section", section);
+      const j = await api("/api/video", { method: "POST", body });
+      onChange(j.url);
+      toast.success("Video uploaded. The website is updated.");
+    } catch (err) {
+      toast.error(err.message || "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="space-y-2">
-      <select
-        className="a-inp"
-        value={value || ""}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label="Choose a video"
-      >
-        <option value="">— choose a video from public/videos —</option>
-        {options.map((p) => (
-          <option key={p} value={p}>
-            {p}
-          </option>
-        ))}
-      </select>
-      <input
-        className="a-inp"
-        dir="ltr"
-        value={value || ""}
-        placeholder="/videos/home-hero.mp4"
-        onChange={(e) => onChange(e.target.value)}
-      />
+    <div className="space-y-3">
       {value && (
-        <video src={value} className="max-h-48 rounded-lg" controls muted preload="metadata" />
+        <video
+          key={value}
+          src={value}
+          className="max-h-56 rounded-lg bg-black"
+          controls
+          muted
+          playsInline
+          preload="metadata"
+        />
       )}
+      <input ref={input} type="file" accept="video/mp4,video/webm" hidden onChange={upload} />
+      <button
+        type="button"
+        className="a-btn"
+        aria-busy={busy}
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
+        {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+        {busy ? "Uploading…" : value ? "Replace video" : "Upload video"}
+      </button>
+      <p className="a-muted text-xs">
+        MP4 or WebM, up to 100 MB. The website updates as soon as the upload finishes.
+      </p>
     </div>
   );
 }

@@ -1,27 +1,32 @@
 "use client";
 
-// import "@/app/components/Admin/admin-theme.css";
-
 import { stripHtml } from "@/Lib/admin/sanitizeText";
+import { SECTIONS } from "@/Lib/admin/sections";
 import axios from "axios";
 import {
   ArrowUpRight,
   BarChart3,
   BookOpenText,
+  Briefcase,
+  Building2,
   ChevronDown,
+  Clapperboard,
+  FileText,
   Globe,
-  Home,
+  Hash,
   LayoutDashboard,
   LogOut,
   Mail,
   Menu,
   Moon,
+  Newspaper,
+  PanelBottom,
   PanelTop,
   Search,
   Settings,
-  Share2,
   ShieldCheck,
   Sun,
+  Type,
   UserRound,
   Users,
   Video,
@@ -40,11 +45,38 @@ function brandText(value) {
 }
 
 /* ==========================================
-   ADMIN NAVIGATION (data only)
-   All "Website" items are served by ONE dynamic route:
-   app/(FrontEnd)/(Admin)/admin/site/[section]/page.jsx
-   To reuse on another website, edit only this list.
+   ADMIN NAVIGATION
+   "Website" and "Pages" are built from SECTIONS (Lib/admin/sections.js).
+   To add a page: add one entry to SECTIONS. Optionally give it an icon below.
 ========================================== */
+const ICONS = {
+  home: Video,
+  businesses: Building2,
+  accomplishment: Clapperboard,
+  clients: Briefcase,
+  stats: Hash,
+  blog: Newspaper,
+  navbar: PanelTop,
+  footer: PanelBottom,
+  languages: Globe,
+  ui: Type,
+};
+
+// Groups keep the order in which they first appear in SECTIONS
+const SITE_GROUPS = (() => {
+  const groups = new Map();
+  for (const [key, section] of Object.entries(SECTIONS)) {
+    const title = section.group || "Website";
+    if (!groups.has(title)) groups.set(title, []);
+    groups.get(title).push({
+      title: section.name || key,
+      href: `/admin/content/${key}`,
+      icon: ICONS[key] || FileText,
+    });
+  }
+  return [...groups].map(([title, items]) => ({ title, items }));
+})();
+
 const NAVIGATION = [
   {
     title: "Overview",
@@ -53,16 +85,7 @@ const NAVIGATION = [
       { title: "Analytics", href: "/admin/analytics", icon: BarChart3 },
     ],
   },
-  {
-    title: "Website",
-    items: [
-      { title: "Hero Video", href: "/admin/site/hero", icon: Video },
-      { title: "Navbar & Menu", href: "/admin/site/navbar", icon: PanelTop },
-      { title: "Footer & Contact", href: "/admin/site/footer", icon: Home },
-      { title: "Social Links", href: "/admin/site/socials", icon: Share2 },
-      { title: "Languages", href: "/admin/site/languages", icon: Globe },
-    ],
-  },
+  ...SITE_GROUPS,
   {
     title: "Administration",
     items: [
@@ -70,7 +93,7 @@ const NAVIGATION = [
       { title: "Newsletter", href: "/admin/newsletter", icon: Users },
       {
         title: "Admin Management",
-        href: "/admin/adminusers" + "managment",
+        href: "/admin/adminusersmanagment",
         icon: ShieldCheck,
       },
       {
@@ -208,13 +231,13 @@ export default function AdminShell({ children }) {
   const isActive = (href) =>
     pathname === href || (href !== "/admin" && pathname?.startsWith(`${href}/`));
 
-  /* Theme: same switch as the public site (data-theme + site_theme) */
+  /* Theme: same switch and storage key as the public site (data-theme + oxin_theme) */
   const toggleTheme = () => {
     const root = document.documentElement;
     const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
     root.setAttribute("data-theme", next);
     try {
-      localStorage.setItem("site_theme", next);
+      localStorage.setItem("oxin_theme", next);
     } catch {}
   };
 
@@ -244,7 +267,7 @@ export default function AdminShell({ children }) {
     }
     void loadBrand();
     window.addEventListener("focus", loadBrand);
-    window.addEventListener("site:saved", loadBrand); // dispatch this after a successful save
+    window.addEventListener("site:saved", loadBrand); // dispatched by the editor after a save
     return () => {
       pending?.abort();
       window.removeEventListener("focus", loadBrand);

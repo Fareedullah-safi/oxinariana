@@ -15,20 +15,20 @@ export const PLATFORM_KEYS = Object.keys(PLATFORMS);
 
 // Small site texts used outside the footer. English is the fallback for every language.
 export const UI = {
-  menu: { en: "Menu" },
-  close: { en: "Close" },
-  search: { en: "Search" },
-  light: { en: "Light" },
-  dark: { en: "Dark" },
-  followUs: { en: "Follow Us" },
-  scrollToTop: { en: "Scroll to top" },
-  getInTouch: { en: "Get In Touch" },
-  tel: { en: "Tel" },
-  fax: { en: "Fax" },
-  readMore: { en: "Read More" },
-  readMoreNews: { en: "Read More News" },
-  latestMedia: { en: "Latest Media" },
-  ourClients: { en: "Our Clients" },
+  menu: { en: "Menu", ps: "مینو", fa: "منو" },
+  close: { en: "Close", ps: "بندول", fa: "بستن" },
+  search: { en: "Search", ps: "لټون", fa: "جستجو" },
+  light: { en: "Light", ps: "رڼا", fa: "روشن" },
+  dark: { en: "Dark", ps: "تیاره", fa: "تیره" },
+  followUs: { en: "Follow Us", ps: "موږ تعقیب کړئ", fa: "ما را دنبال کنید" },
+  scrollToTop: { en: "Scroll to top", ps: "پورته ته", fa: "رفتن به بالا" },
+  getInTouch: { en: "Get In Touch", ps: "اړیکه ونیسئ", fa: "تماس بگیرید" },
+  tel: { en: "Tel", ps: "تلیفون", fa: "تلفن" },
+  fax: { en: "Fax", ps: "فکس", fa: "فکس" },
+  readMore: { en: "Read More", ps: "نور ولولئ", fa: "بیشتر بخوانید" },
+  readMoreNews: { en: "Read More News", ps: "نور خبرونه ولولئ", fa: "اخبار بیشتر" },
+  latestMedia: { en: "Latest Media", ps: "وروستي خبرونه", fa: "آخرین رسانه‌ها" },
+  ourClients: { en: "Our Clients", ps: "زموږ پیرودونکي", fa: "مشتریان ما" },
 };
 export const UI_KEYS = Object.keys(UI);
 
@@ -68,6 +68,7 @@ export const select = (key, choices, o = {}) => ({
 });
 // Options for any field: label, required, max, min, wide, multiline, placeholder, hint, pattern, patternMessage
 
+// default cards get fixed ids (s0, s1…) so they are the same on every server restart
 const seed = (list) => list.map((c, i) => ({ id: `s${i}`, ...c }));
 
 // one optional link field per social network (empty = hidden on the site)
@@ -80,6 +81,7 @@ const social = (k) =>
 
 /* ═══════════ 3. SECTIONS — edit here ═══════════ */
 export const SECTIONS = {
+  /* ───────── Website ───────── */
   navbar: {
     name: "Navbar",
     group: "Website",
@@ -106,26 +108,32 @@ export const SECTIONS = {
     defaults: {
       content: {
         logo: "",
-        name: { en: "OXIN ARIANA GROUP" },
+        name: { en: "OXIN ARIANA GROUP", ps: "اوکسین آریانا ګروپ", fa: "گروه اوکسین آریانا" },
         tagline: {},
-        ctaLabel: { en: "Let's talk" },
+        ctaLabel: { en: "Let's talk", ps: "راسره خبرې وکړئ", fa: "با ما صحبت کنید" },
         ctaHref: "/contact",
-        searchPlaceholder: { en: "Search..." },
+        searchPlaceholder: { en: "Search...", ps: "لټون...", fa: "جستجو..." },
       },
       cards: seed([
-        { label: { en: "Home" }, href: "/" },
+        { label: { en: "Home", ps: "کور", fa: "خانه" }, href: "/" },
         {
-          label: { en: "Our Businesses" },
-          href: "/businesses",
+          label: { en: "Our Businesses", ps: "زموږ سوداګرۍ", fa: "کسب‌وکارهای ما" },
+          href: "/#businesses",
           links: seed([
-            { label: { en: "Construction" }, href: "/businesses/construction" },
-            { label: { en: "Agriculture" }, href: "/businesses/agriculture" },
-            { label: { en: "Medical" }, href: "/businesses/medical" },
+            {
+              label: { en: "Construction", ps: "ودانۍ", fa: "ساختمان‌سازی" },
+              href: "/businesses/construction",
+            },
+            {
+              label: { en: "Agriculture", ps: "کرنه", fa: "کشاورزی" },
+              href: "/businesses/agriculture",
+            },
+            { label: { en: "Medical", ps: "طبي", fa: "طبی" }, href: "/businesses/medical" },
           ]),
         },
-        { label: { en: "Blog" }, href: "/blog" },
-        { label: { en: "About" }, href: "/about" },
-        { label: { en: "Contact" }, href: "/contact" },
+        { label: { en: "Blog", ps: "بلاګ", fa: "وبلاگ" }, href: "/blog" },
+        { label: { en: "About", ps: "زموږ په اړه", fa: "درباره ما" }, href: "/about" },
+        { label: { en: "Contact", ps: "اړیکه", fa: "تماس" }, href: "/contact" },
       ]),
     },
   },
@@ -137,7 +145,7 @@ export const SECTIONS = {
     description:
       "Footer, hamburger-menu contact area and the Follow Us bar all read from here. Enter each thing once.",
     fields: [
-      ltext("regionTitle", { label: "Address title (e.g. Emirates)", max: 40 }),
+      ltext("regionTitle", { label: "Address title (e.g. Head Office)", max: 40 }),
       rich("address", { label: "Address (first line bold = company)", max: 300 }),
       ltext("contactsTitle", { label: "Contacts title", max: 40 }),
       text("phone", { label: "Phone", max: 30 }),
@@ -171,31 +179,59 @@ export const SECTIONS = {
     ],
     defaults: {
       content: {
-        regionTitle: { en: "Head Office" },
+        regionTitle: { en: "Head Office", ps: "مرکزي دفتر", fa: "دفتر مرکزی" },
         address: {
           en: "<p><strong>Oxin Ariana Group - Head Office.</strong></p><p>Street, City, Afghanistan</p>",
         },
-        contactsTitle: { en: "Contacts" },
+        contactsTitle: { en: "Contacts", ps: "اړیکې", fa: "تماس‌ها" },
         phone: "+93 000 000 000",
         fax: "",
-        inquiriesTitle: { en: "Work Inquiries" },
-        inquiriesText: { en: "Interested in working with us?" },
+        inquiriesTitle: { en: "Work Inquiries", ps: "د کار پوښتنې", fa: "درخواست همکاری" },
+        inquiriesText: {
+          en: "Interested in working with us?",
+          ps: "غواړئ زموږ سره کار وکړئ؟",
+          fa: "می‌خواهید با ما کار کنید؟",
+        },
         inquiriesEmail: "info@example.com",
-        careerTitle: { en: "Career" },
-        careerText: { en: "Looking for a job opportunity?" },
-        careerLinkLabel: { en: "See open positions" },
+        careerTitle: { en: "Career", ps: "کار", fa: "فرصت‌های شغلی" },
+        careerText: {
+          en: "Looking for a job opportunity?",
+          ps: "د کار فرصت لټوئ؟",
+          fa: "به دنبال فرصت شغلی هستید؟",
+        },
+        careerLinkLabel: {
+          en: "See open positions",
+          ps: "پرانیستې دندې وګورئ",
+          fa: "موقعیت‌های باز را ببینید",
+        },
         careerHref: "/careers",
-        newsletterTitle: { en: "Sign up for the newsletter" },
-        emailPlaceholder: { en: "Email address" },
-        signUpLabel: { en: "Sign Up" },
+        newsletterTitle: {
+          en: "Sign up for the newsletter",
+          ps: "د خبرليک لپاره نوم ولیکئ",
+          fa: "عضویت در خبرنامه",
+        },
+        emailPlaceholder: { en: "Email address", ps: "بریښنالیک", fa: "آدرس ایمیل" },
+        signUpLabel: { en: "Sign Up", ps: "نوم لیکنه", fa: "ثبت نام" },
         consent: {
           en: "I'm okay with getting emails and having that activity tracked to improve my experience.",
+          ps: "زه راضي یم چې بریښنالیکونه ترلاسه کړم او زما د تجربې د ښه کولو لپاره فعالیت تعقیب شي.",
+          fa: "موافقم که ایمیل دریافت کنم و فعالیتم برای بهبود تجربه‌ام پیگیری شود.",
         },
         copyright: { en: "<p>© 2025 Oxin Ariana Group. All rights reserved.</p>" },
         legal: seed([
-          { label: { en: "Security" }, href: "/security" },
-          { label: { en: "Privacy & Cookie Policy" }, href: "/privacy" },
-          { label: { en: "Terms of Service" }, href: "/terms" },
+          { label: { en: "Security", ps: "امنیت", fa: "امنیت" }, href: "/security" },
+          {
+            label: {
+              en: "Privacy & Cookie Policy",
+              ps: "د محرمیت او کوکیز پالیسي",
+              fa: "سیاست حفظ حریم خصوصی و کوکی",
+            },
+            href: "/privacy",
+          },
+          {
+            label: { en: "Terms of Service", ps: "د خدمتونو شرایط", fa: "شرایط خدمات" },
+            href: "/terms",
+          },
         ]),
       },
     },
@@ -254,72 +290,171 @@ export const SECTIONS = {
     defaults: { cards: UI_KEYS.map((k) => ({ id: k, key: k, value: UI[k] })) },
   },
 
+  /* ───────── Pages · Home blocks (top to bottom) ───────── */
   home: {
-    name: "Home",
+    name: "Home · Hero Video",
     group: "Pages",
     icon: "Home",
-    description: "The fullscreen video of the home page.",
-    fields: [video("video", { label: "Hero video (from public/videos)", required: true })],
+    description: "The fullscreen video at the top of the home page.",
+    fields: [video("video", { label: "Hero video", required: true })],
     defaults: { content: { video: "/videos/home-hero.mp4" } },
   },
 
   businesses: {
-    name: "Businesses",
+    name: "Home · Businesses Slider",
     group: "Pages",
     icon: "Home",
-    description: "Home slider: Medical, Real Estate, Investment…",
-    fields: [rich("title", { line: true, max: 80 })],
+    description: "The photo slider under the video. It slides by itself every 2 seconds.",
     cardName: "Business",
     labelKey: "title",
+    minCards: 1,
     maxCards: 20,
     cardFields: [
-      rich("title", { line: true, required: true, max: 60 }),
-      image("image", { ratio: 16 / 10 }),
-      link("href"),
+      rich("title", {
+        label: "Business name",
+        line: true,
+        required: true,
+        max: 40,
+        hint: "Shown big on the photo, for example: Medical",
+      }),
+      image("image", {
+        label: "Slide photo",
+        ratio: 16 / 10,
+        hint: "Landscape photo. You can crop it when you upload.",
+      }),
+      link("href", {
+        label: "Read More button link",
+        required: true,
+        placeholder: "/businesses/medical",
+        hint: "The page that opens when someone clicks Read More.",
+      }),
     ],
+    defaults: {
+      cards: seed([
+        {
+          title: { en: "Construction", ps: "ودانۍ", fa: "ساختمان‌سازی" },
+          image: "",
+          href: "/businesses/construction",
+        },
+        {
+          title: { en: "Agriculture", ps: "کرنه", fa: "کشاورزی" },
+          image: "",
+          href: "/businesses/agriculture",
+        },
+        {
+          title: { en: "Medical", ps: "طبي", fa: "طبی" },
+          image: "",
+          href: "/businesses/medical",
+        },
+        {
+          title: { en: "Education", ps: "زده کړه", fa: "آموزش" },
+          image: "",
+          href: "/businesses/education",
+        },
+        {
+          title: { en: "Real Estate", ps: "املاک", fa: "املاک" },
+          image: "",
+          href: "/businesses/real-estate",
+        },
+        {
+          title: { en: "Investment", ps: "پانګونه", fa: "سرمایه‌گذاری" },
+          image: "",
+          href: "/businesses/investment",
+        },
+      ]),
+    },
   },
 
   accomplishment: {
-    name: "Latest Project",
+    name: "Home · Construction Video (YouTube)",
     group: "Pages",
     icon: "Home",
-    description: "Video block under the businesses slider.",
+    description: "The big YouTube video block with a heading above it.",
     fields: [
-      rich("title", { line: true, max: 100 }),
-      link("youtube", { label: "YouTube link", wide: true }),
-      image("cover", { ratio: 16 / 9 }),
+      rich("title", {
+        label: "Section heading",
+        line: true,
+        required: true,
+        max: 80,
+        hint: "Shown centered above the video.",
+      }),
+      link("youtube", {
+        label: "YouTube video link",
+        placeholder: "https://www.youtube.com/watch?v=...",
+        pattern: "^https://(www\\.|m\\.)?(youtube\\.com|youtu\\.be)/\\S+$",
+        patternMessage: "Paste a full YouTube link starting with https://",
+        hint: "Open the video on YouTube, copy the address from the browser, paste it here.",
+      }),
+      image("cover", {
+        label: "Cover photo (optional)",
+        ratio: 16 / 9,
+        hint: "Shown before play. If empty, YouTube's own picture is used.",
+      }),
     ],
+    defaults: {
+      content: {
+        title: {
+          en: "Latest Construction Accomplishment",
+          ps: "د ودانیو وروستۍ لاسته راوړنې",
+          fa: "آخرین دستاوردهای ساختمانی",
+        },
+        youtube: "https://youtu.be/wUSumuUSNok",
+        cover: "",
+      },
+    },
   },
 
   clients: {
-    name: "Clients",
+    name: "Home · Our Clients",
     group: "Pages",
     icon: "Home",
     description: "Our Clients logo slider.",
-    fields: [rich("title", { line: true, max: 80 })],
+    fields: [rich("title", { label: "Section heading", line: true, max: 80 })],
     cardName: "Client",
     labelKey: "name",
     maxCards: 40,
     cardFields: [
-      ltext("name", { required: true, max: 60 }),
-      image("logo", { ratio: 4 / 3 }),
-      link("href"),
+      ltext("name", { label: "Client name (shown when there is no logo)", max: 60 }),
+      image("logo", { label: "Client logo", ratio: 4 / 3 }),
+      link("href", { label: "Client website (optional)" }),
     ],
+    defaults: {
+      content: { title: { en: "Our Clients", ps: "زموږ پیرودونکي", fa: "مشتریان ما" } },
+      // Sample clients: replace the names with real ones and upload their logos.
+      cards: seed([
+        { name: { en: "Sample Client 1" }, logo: "", href: "" },
+        { name: { en: "Sample Client 2" }, logo: "", href: "" },
+        { name: { en: "Sample Client 3" }, logo: "", href: "" },
+        { name: { en: "Sample Client 4" }, logo: "", href: "" },
+        { name: { en: "Sample Client 5" }, logo: "", href: "" },
+        { name: { en: "Sample Client 6" }, logo: "", href: "" },
+      ]),
+    },
   },
 
   stats: {
-    name: "Numbers",
+    name: "Home · Numbers",
     group: "Pages",
     icon: "Home",
     description: "Big numbers over a photo (300+ Projects…).",
-    fields: [image("background", { ratio: 16 / 9 })],
+    fields: [image("background", { label: "Background photo", ratio: 16 / 9 })],
     cardName: "Number",
     labelKey: "label",
     maxCards: 6,
     cardFields: [
-      text("value", { required: true, max: 12 }),
-      rich("label", { line: true, required: true, max: 40 }),
+      text("value", { label: "Number (e.g. 300+)", required: true, max: 12 }),
+      rich("label", { label: "Label (e.g. Projects)", line: true, required: true, max: 40 }),
     ],
+    defaults: {
+      content: { background: "" },
+      cards: seed([
+        { value: "300+", label: { en: "PROJECTS", ps: "پروژې", fa: "پروژه‌ها" } },
+        {
+          value: "3000+",
+          label: { en: "QUALIFIED STAFF", ps: "وړ کارکوونکي", fa: "کارمندان ماهر" },
+        },
+      ]),
+    },
   },
 
   blog: {
@@ -350,6 +485,76 @@ export const SECTIONS = {
       ltext("excerpt", { multiline: true, max: 300 }),
       rich("body"),
     ],
+    defaults: {
+      content: {
+        eyebrow: { en: "News", ps: "خبرونه", fa: "اخبار" },
+        title: { en: "Latest Media", ps: "وروستي خبرونه", fa: "آخرین رسانه‌ها" },
+        buttonLabel: { en: "Read More News", ps: "نور خبرونه ولولئ", fa: "اخبار بیشتر" },
+      },
+      // Sample posts: edit or delete them in the admin.
+      cards: seed([
+        {
+          title: {
+            en: "New road project completed ahead of schedule",
+            ps: "د سړک نوې پروژه د مهال ویش څخه مخکې بشپړه شوه",
+            fa: "پروژه جدید جاده زودتر از موعد تکمیل شد",
+          },
+          slug: "road-project-completed",
+          date: "2025-05-12",
+          category: { en: "Construction", ps: "ودانۍ", fa: "ساختمان‌سازی" },
+          readTime: 4,
+          image: "",
+          excerpt: {
+            en: "Our team finished the new road project ahead of schedule.",
+            ps: "زموږ ټیم د سړک نوې پروژه د مهال ویش څخه مخکې بشپړه کړه.",
+            fa: "تیم ما پروژه جدید جاده را زودتر از موعد به پایان رساند.",
+          },
+          body: {
+            en: "<p>Our team finished the new road project ahead of schedule, with quality checks passed at every stage.</p><p>Replace this text with your own article in the admin.</p>",
+          },
+        },
+        {
+          title: {
+            en: "Modern farming programme launched",
+            ps: "د عصري کرنې پروګرام پیل شو",
+            fa: "برنامه کشاورزی مدرن آغاز شد",
+          },
+          slug: "modern-farming-programme",
+          date: "2025-04-20",
+          category: { en: "Agriculture", ps: "کرنه", fa: "کشاورزی" },
+          readTime: 3,
+          image: "",
+          excerpt: {
+            en: "A new programme helps local farmers grow more with less water.",
+            ps: "یو نوی پروګرام سیمه ییزو بزګرانو سره مرسته کوي چې په لږ اوبو ډیر حاصل ترلاسه کړي.",
+            fa: "یک برنامه جدید به کشاورزان محلی کمک می‌کند با آب کمتر محصول بیشتری بگیرند.",
+          },
+          body: {
+            en: "<p>A new programme helps local farmers grow more with less water.</p><p>Replace this text with your own article in the admin.</p>",
+          },
+        },
+        {
+          title: {
+            en: "New medical centre opens its doors",
+            ps: "نوی طبي مرکز خپل دروازې پرانیستې",
+            fa: "مرکز درمانی جدید افتتاح شد",
+          },
+          slug: "new-medical-centre",
+          date: "2025-03-08",
+          category: { en: "Medical", ps: "طبي", fa: "طبی" },
+          readTime: 5,
+          image: "",
+          excerpt: {
+            en: "The new centre brings modern healthcare closer to the community.",
+            ps: "نوی مرکز عصري روغتیایي خدمات ټولنې ته نږدې کوي.",
+            fa: "مرکز جدید خدمات درمانی مدرن را به جامعه نزدیک‌تر می‌کند.",
+          },
+          body: {
+            en: "<p>The new centre brings modern healthcare closer to the community.</p><p>Replace this text with your own article in the admin.</p>",
+          },
+        },
+      ]),
+    },
   },
 };
 
