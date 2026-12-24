@@ -599,3 +599,36 @@ body {
   margin-right: -1.5em;
   text-align: left;
 }
+
+/* ───── Scrollbar follows the theme ───── */
+html {
+  scrollbar-width: auto;
+  scrollbar-color: var(--color-site-accent) var(--color-site-bg);
+}
+
+/* makes native controls and the default scrollbar match the theme */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* old browsers that don't know scrollbar-color (older Safari) */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-site-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-site-accent);
+    border-radius: 999px;
+    border: 3px solid var(--color-site-bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-site-button-hover);
+  }
+}

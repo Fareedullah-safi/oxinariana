@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, useInView } from "framer-motion";
 import { useSite } from "@/app/components/site/SiteProvider";
+import RichContent from "@/app/components/RichContent";
 
 const GOLD = "#FBC459";
 
@@ -99,7 +100,7 @@ export default function Numbers({ content = {}, cards = [] }) {
                     fontSize: "clamp(13px, 2vw, 44px)",
                   }}
                 >
-                  {name}
+                  <RichContent value={name} inline />
                 </div>
               </div>
             );

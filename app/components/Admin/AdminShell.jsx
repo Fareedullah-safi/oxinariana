@@ -58,8 +58,8 @@ const ICONS = {
   blog: Newspaper,
   navbar: PanelTop,
   footer: PanelBottom,
-  languages: Globe,
-  ui: Type,
+  // languages: Globe,
+  // ui: Type,
 };
 
 // Groups keep the order in which they first appear in SECTIONS
@@ -90,7 +90,7 @@ const NAVIGATION = [
     title: "Administration",
     items: [
       { title: "Contact Messages", href: "/admin/messages", icon: Mail },
-      { title: "Newsletter", href: "/admin/newsletter", icon: Users },
+      // { title: "Newsletter", href: "/admin/newsletter", icon: Users },
       {
         title: "Admin Management",
         href: "/admin/adminusersmanagment",

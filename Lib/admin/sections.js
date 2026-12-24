@@ -236,45 +236,6 @@ export const SECTIONS = {
       },
     },
   },
-
-  languages: {
-    name: "Languages",
-    group: "Website",
-    icon: "Languages",
-    description:
-      "Languages of the site and of this admin. Add one here and every text field gets a tab for it.",
-    cardName: "Language",
-    labelKey: "label",
-    minCards: 1,
-    maxCards: 12,
-    cardFields: [
-      text("code", {
-        label: "Code (en, ps, fa…)",
-        required: true,
-        max: 8,
-        pattern: "^[a-z]{2,3}(-[A-Za-z0-9]+)?$",
-        patternMessage: "use letters like en, ps, fa",
-      }),
-      text("label", { label: "Name", required: true, max: 30 }),
-      text("short", { label: "Short name", required: true, max: 4 }),
-      select(
-        "dir",
-        [
-          { value: "ltr", label: "Left to right" },
-          { value: "rtl", label: "Right to left" },
-        ],
-        { label: "Direction" }
-      ),
-    ],
-    defaults: {
-      cards: seed([
-        { code: "en", label: "English", short: "EN", dir: "ltr" },
-        { code: "ps", label: "پښتو", short: "PS", dir: "rtl" },
-        { code: "fa", label: "دری", short: "FA", dir: "rtl" },
-      ]),
-    },
-  },
-
   ui: {
     name: "Interface Texts",
     group: "Website",
@@ -554,6 +515,94 @@ export const SECTIONS = {
           },
         },
       ]),
+    },
+  },
+  about: {
+    name: "About Page",
+    group: "Pages",
+    icon: "Home",
+    description:
+      "The /about page: hero photo, story, chairman, welcome text and the Let's talk block.",
+    fields: [
+      /* Hero */
+      image("hero", {
+        label: "Hero photo (top of page)",
+        ratio: 16 / 9,
+        hint: "Wide landscape photo, about 2400px wide.",
+      }),
+      rich("title", { label: "Page title", line: true, required: true, max: 40 }),
+      ltext("homeLabel", { label: "Breadcrumb: Home", max: 20 }),
+      ltext("backLabel", { label: "Back button text", max: 20 }),
+
+      /* Story */
+      rich("intro", {
+        label: "Our story (2 paragraphs)",
+        hint: "The first letter is shown in gold. Shown at the left of the chairman photo.",
+      }),
+      image("person", {
+        label: "Chairman photo",
+        ratio: 4 / 5,
+        hint: "Portrait photo, about 1000 × 1250.",
+      }),
+      ltext("personName", { label: "Chairman name", required: true, max: 60 }),
+      ltext("personRole", { label: "Chairman title", max: 60 }),
+      rich("welcome", {
+        label: "Welcome text (full width)",
+        hint: "Shown under the chairman photo.",
+      }),
+
+      /* Let's talk block */
+      image("team", {
+        label: "Team photo (wide strip)",
+        ratio: 24 / 5,
+        hint: "Very wide photo, about 2400 × 500.",
+      }),
+      ltext("ctaEyebrow", { label: "Small text above heading", max: 30 }),
+      rich("ctaLine1", { label: "Heading line 1", line: true, max: 40 }),
+      rich("ctaLine2", { label: "Heading line 2", line: true, max: 40 }),
+      ltext("ctaButton", { label: "Button text", max: 24 }),
+      link("ctaHref", { label: "Button link" }),
+      rich("ctaText", { label: "Text under the divider (use bold for key words)" }),
+    ],
+    defaults: {
+      content: {
+        // default pictures: put these files in public/images (an upload in the admin replaces them)
+        hero: "/images/about-hero.jpg",
+        person: "/images/about-chairman.jpg",
+        team: "/images/about-team.jpg",
+
+        title: { en: "About Us", ps: "زموږ په اړه", fa: "درباره ما" },
+        homeLabel: { en: "Home", ps: "کور", fa: "خانه" },
+        backLabel: { en: "Back", ps: "شاته", fa: "بازگشت" },
+
+        intro: {
+          en: "<p>Oxin Ariana Group is an Afghan company working in construction, agriculture, medical services, education, real estate and investment. We work with one goal: to create lasting value for our people and our country.</p><p>Since our first project, our team has grown through trust, hard work and respect for quality. Every business in our group follows the same promise: deliver on time, on budget and to the highest standard.</p>",
+          ps: "<p>اوکسین آریانا ګروپ یو افغاني شرکت دی چې د ودانۍ، کرنې، طبي خدمتونو، زده کړې، املاکو او پانګونې په برخو کې کار کوي. موږ د یوه هدف لپاره کار کوو: زموږ د خلکو او هېواد لپاره دايمي ارزښت جوړول.</p><p>د لومړۍ پروژې راهیسې زموږ ټیم په باور، سخت کار او د کیفیت په درناوي وده کړې ده. زموږ د ګروپ هره سوداګري ورته ژمنه لري: په وخت، د بودیجې په چوکاټ کې او د لوړ معیار سره کار سپارل.</p>",
+          fa: "<p>گروه اوکسین آریانا یک شرکت افغانی است که در بخش‌های ساختمان‌سازی، کشاورزی، خدمات درمانی، آموزش، املاک و سرمایه‌گذاری فعالیت می‌کند. ما با یک هدف کار می‌کنیم: ایجاد ارزش پایدار برای مردم و کشورمان.</p><p>از نخستین پروژه تا امروز، تیم ما با اعتماد، تلاش و احترام به کیفیت رشد کرده است. هر کسب‌وکار گروه ما یک وعده دارد: تحویل به‌موقع، در چارچوب بودجه و با بالاترین معیار.</p>",
+        },
+        personName: {
+          en: "Chairman Name",
+          ps: "د رئیس نوم",
+          fa: "نام رئیس",
+        },
+        personRole: { en: "Chairman", ps: "رئیس", fa: "رئیس هیئت مدیره" },
+        welcome: {
+          en: "<p>Welcome to Oxin Ariana Group. We are proud of the people who work with us and the partners who trust us.</p><p>Our doors are open to new ideas, new projects and new partnerships. Whatever you plan to build, we would be glad to build it together.</p>",
+          ps: "<p>اوکسین آریانا ګروپ ته ښه راغلاست. موږ په هغو خلکو چې زموږ سره کار کوي او هغو ملګرو چې پر موږ باور لري، ویاړو.</p><p>زموږ دروازې نویو فکرونو، نویو پروژو او نویو ملګرتیاوو ته پرانیستې دي. هر څه چې جوړول یې غواړئ، موږ به خوښ شو چې په ګډه یې جوړ کړو.</p>",
+          fa: "<p>به گروه اوکسین آریانا خوش آمدید. ما به افرادی که با ما کار می‌کنند و شریکانی که به ما اعتماد دارند افتخار می‌کنیم.</p><p>درهای ما به روی ایده‌ها، پروژه‌ها و همکاری‌های تازه باز است. هر چه می‌خواهید بسازید، خوشحال می‌شویم آن را با هم بسازیم.</p>",
+        },
+
+        ctaEyebrow: { en: "COLLABORATION", ps: "همکاري", fa: "همکاری" },
+        ctaLine1: { en: "Got a project?", ps: "پروژه لرئ؟", fa: "پروژه‌ای دارید؟" },
+        ctaLine2: { en: "Let's talk.", ps: "راسره خبرې وکړئ.", fa: "با ما صحبت کنید." },
+        ctaButton: { en: "Contact us", ps: "موږ سره اړیکه", fa: "تماس با ما" },
+        ctaHref: "/contact",
+        ctaText: {
+          en: "<p>Tell us about your idea. Our team will reply within <strong>one working day</strong> and help you plan the <strong>next step</strong>.</p>",
+          ps: "<p>موږ ته خپل فکر ووایاست. زموږ ټیم به په <strong>یوه کاري ورځ</strong> کې ځواب درکړي او ستاسو سره به د <strong>راتلونکي ګام</strong> په پلان کې مرسته وکړي.</p>",
+          fa: "<p>ایده خود را با ما در میان بگذارید. تیم ما در <strong>یک روز کاری</strong> پاسخ می‌دهد و در برنامه‌ریزی <strong>گام بعدی</strong> کمک می‌کند.</p>",
+        },
+      },
     },
   },
 };
