@@ -13,7 +13,15 @@ import {
   requireDeletePermission,
 } from "@/Lib/AdminPermission/adminPermissions";
 import { stripHtml } from "@/Lib/admin/sanitizeText";
-import { SECTIONS, PLATFORM_KEYS, cld, normalize, validate, tr } from "@/Lib/admin/sections";
+import {
+  SECTIONS,
+  PLATFORM_KEYS,
+  LANGUAGES,
+  cld,
+  normalize,
+  validate,
+  tr,
+} from "@/Lib/admin/sections";
 
 /* ───────────────────────── 1. errors ───────────────────────── */
 
@@ -66,7 +74,7 @@ export const Section =
 /* ───────────────────────── 3. security ───────────────────────── */
 
 // Your helpers return the session object when allowed and a Response when denied.
-// This wrapper turns that into: null = allowed, Response = denied.
+// This turns that into: null = allowed, Response = denied.
 async function guard(helper, request) {
   const r = await helper(request);
   if (r instanceof Response) return r;
@@ -143,7 +151,7 @@ function defaults(key) {
   return { content: d.content ?? {}, cards: d.cards ?? [] };
 }
 
-// Editor: raw record, including revision (used for conflict detection).
+// Admin editor: the saved record, including revision (used to detect edit conflicts).
 export async function getSectionRecord(key) {
   assertSection(key);
   await connect();
@@ -163,11 +171,9 @@ export async function saveSection(key, body) {
   }
   if (JSON.stringify(body).length > 500000) throw new Fail(413, "Content is too large");
 
-  const clean = normalize(key, { content: body.content, cards: body.cards }, CLEAN);
-  const content = clean?.content ?? {};
-  const cards = clean?.cards ?? [];
+  const { content, cards } = normalize(key, { content: body.content, cards: body.cards }, CLEAN);
 
-  const errors = validate(key, { content, cards }) || [];
+  const errors = validate(key, { content, cards });
   if (errors.length) throw new Fail(400, errors.join(" • "));
 
   await connect();
@@ -176,6 +182,7 @@ export async function saveSection(key, body) {
 
   try {
     if (rev === 0) {
+      // first save of this section
       const existing = await Section.findOne({ key }).select("revision").lean();
       if (existing && existing.revision > 0) throw new Fail(409, "Changed by someone else");
       doc = await Section.findOneAndUpdate(
@@ -184,6 +191,7 @@ export async function saveSection(key, body) {
         { upsert: true, new: true }
       ).lean();
     } else {
+      // later saves: only works if nobody saved in between
       doc = await Section.findOneAndUpdate(
         { key, revision: rev },
         { $set: { content, cards }, $inc: { revision: 1 } },
@@ -201,6 +209,7 @@ export async function saveSection(key, body) {
 
 /* ───────────────────────── 6. public reading ───────────────────────── */
 
+// Put every image / gallery on your own /media domain.
 function fixImages(fields = [], obj = {}) {
   const out = { ...obj };
   for (const f of fields) {
@@ -211,7 +220,7 @@ function fixImages(fields = [], obj = {}) {
   return out;
 }
 
-// Public pages: { content, cards }. Images are already on your /media domain.
+// Public pages: { content, cards }. If the database is empty or down, your defaults are used.
 export const getSection = cache(async (key) => {
   assertSection(key);
   const def = defaults(key);
@@ -245,14 +254,15 @@ const initials = (name) =>
     .join("")
     .toUpperCase();
 
-// Everything the shell needs: navbar, hamburger, Follow Us bar, footer, labels.
+// Everything the shell needs: navbar, hamburger, Follow Us bar, footer, labels, languages.
 export async function getSite() {
-  const [navbar, footer, languages, ui] = await Promise.all(
-    ["navbar", "footer", "languages", "ui"].map((k) => getSection(k))
+  const [navbar, footer, ui] = await Promise.all(
+    ["navbar", "footer", "ui"].map((k) => getSection(k))
   );
   const n = navbar.content;
   const f = footer.content;
 
+  // interface texts: { key: { en, ps, fa } }, English is always filled
   const uiTexts = {};
   for (const c of ui.cards) {
     if (!c?.key || !c.value) continue;
@@ -271,7 +281,7 @@ export async function getSite() {
     nav: navbar.cards,
     cta: { label: n.ctaLabel, href: n.ctaHref },
     searchPlaceholder: n.searchPlaceholder,
-    languages: languages.cards,
+    languages: LANGUAGES, // fixed list from sections.js (no database section)
     // Follow Us bar + hamburger: only networks that have a link
     socials: PLATFORM_KEYS.filter((k) => f[k]).map((k) => ({ id: k, platform: k, url: f[k] })),
     // hamburger "Get In Touch" / "Work Inquiries" read these (no second copy)

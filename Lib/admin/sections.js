@@ -31,6 +31,12 @@ export const UI = {
   ourClients: { en: "Our Clients", ps: "زموږ پیرودونکي", fa: "مشتریان ما" },
 };
 export const UI_KEYS = Object.keys(UI);
+// Languages of the site and of the admin editor. To add one later, add one line here.
+export const LANGUAGES = [
+  { code: "en", short: "EN", label: "English" },
+  { code: "ps", short: "PS", label: "پښتو" },
+  { code: "fa", short: "FA", label: "دری" },
+];
 
 export const LINK = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
 

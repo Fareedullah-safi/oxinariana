@@ -1,14 +1,8 @@
 import "./globals.css";
+import Script from "next/script";
 import { Noto_Sans_Arabic } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "sonner";
-
-/* ═══ PROJECT SETTINGS — change for each website ═══ */
-const SITE = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME || "Oxin Ariana Group",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  description: "Oxin Ariana Group — businesses, news and contact.",
-};
 
 // Arabic-script font for Pashto + Dari (added to --font-sans in globals.css)
 const arabic = Noto_Sans_Arabic({
@@ -18,32 +12,16 @@ const arabic = Noto_Sans_Arabic({
   display: "swap",
 });
 
-// Default SEO. The home page title is generated from Brand in the admin (see (Homepage)/layout.jsx).
+// Default SEO. Each page sets its own title; the home title comes from Brand in the admin.
 export const metadata = {
-  metadataBase: new URL(SITE.url),
-  title: { default: SITE.name, template: `%s | ${SITE.name}` },
-  description: SITE.description,
-  applicationName: SITE.name,
-  openGraph: {
-    title: SITE.name,
-    description: SITE.description,
-    url: SITE.url,
-    siteName: SITE.name,
-    type: "website",
-  },
+  description: "Oxin Ariana Group — businesses, news and contact.",
   robots: { index: true, follow: true },
 };
 export const viewport = { themeColor: "#111214" };
 
-// Runs before paint: applies saved theme / language / direction (no flash). Keys must match SiteShell.
-const initScript = `try{var d=document.documentElement,s=localStorage;d.setAttribute("data-theme",s.getItem("site_theme")==="light"?"light":"dark");var l=s.getItem("site_lang");if(l)d.lang=l;d.dir=s.getItem("site_dir")==="rtl"?"rtl":"ltr"}catch(e){}`;
-
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": SITE.name,
-  "url": SITE.url,
-};
+// Runs before paint: applies the saved theme, language and direction (no flash).
+// Keys must match SiteProvider: oxin_theme, oxin_lang.
+const initScript = `try{var d=document.documentElement,s=localStorage;var t=s.getItem("oxin_theme");d.setAttribute("data-theme",t==="light"?"light":"dark");var l=s.getItem("oxin_lang");if(l){d.lang=l;d.dir=["ps","fa","ar","ur"].indexOf(l)>-1?"rtl":"ltr"}}catch(e){}`;
 
 // Toasts follow the theme through CSS variables, so they change with Light/Dark and with globals.css
 const toast = {
@@ -76,14 +54,10 @@ export default function RootLayout({ children }) {
       className={arabic.variable}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: initScript }} />
-      </head>
       <body className="bg-site-bg font-sans text-site-text antialiased" suppressHydrationWarning>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
+        <Script id="init-theme" strategy="beforeInteractive">
+          {initScript}
+        </Script>
         <NextTopLoader
           color="var(--color-site-accent)"
           shadow="0 0 10px var(--color-site-accent)"
