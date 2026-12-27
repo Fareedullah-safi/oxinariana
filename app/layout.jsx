@@ -1,5 +1,4 @@
 import "./globals.css";
-import Script from "next/script";
 import { Noto_Sans_Arabic } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "sonner";
@@ -54,10 +53,10 @@ export default function RootLayout({ children }) {
       className={arabic.variable}
       suppressHydrationWarning
     >
+      <head>
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: initScript }} />
+      </head>
       <body className="bg-site-bg font-sans text-site-text antialiased" suppressHydrationWarning>
-        <Script id="init-theme" strategy="beforeInteractive">
-          {initScript}
-        </Script>
         <NextTopLoader
           color="var(--color-site-accent)"
           shadow="0 0 10px var(--color-site-accent)"

@@ -1,25 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  FiCheck,
-  FiChevronRight,
-  FiExternalLink,
-  FiMail,
-  FiMapPin,
-  FiPhone,
-  FiSend,
-} from "react-icons/fi";
+import { FiCheck, FiExternalLink, FiMail, FiMapPin, FiPhone, FiSend } from "react-icons/fi";
 import { useSite } from "@/app/components/site/SiteProvider";
 import RichContent from "@/app/components/RichContent";
+import PageBanner from "@/app/components/site/PageBanner";
 import Navbar from "@/app/(FrontEnd)/(Homepage)/Home/Navbar";
 
 /* ───────────────────────── settings ───────────────────────── */
 
-const FALLBACK_HERO = "/images/about-hero.jpg";
 const PX = "clamp(20px,7.6vw,180px)";
 const LANGS = ["en", "ps", "fa"];
 
@@ -27,7 +17,6 @@ const LANGS = ["en", "ps", "fa"];
 
 const TEXT = {
   title: ["Contact Us", "اړیکه ونیسئ", "تماس با ما"],
-  home: ["Home", "کور", "خانه"],
   eyebrow: ["Work inquiries", "د کار پوښتنې", "درخواست همکاری"],
   heading: [
     "Let's build something great together.",
@@ -103,6 +92,9 @@ const SUBJECTS = [
   ["Media", "رسنۍ", "رسانه"],
 ];
 
+// banner title in the {en, ps, fa} shape that PageBanner expects
+const BANNER_TITLE = { en: TEXT.title[0], ps: TEXT.title[1], fa: TEXT.title[2] };
+
 function useX() {
   const { lang, t } = useSite();
   const i = Math.max(0, LANGS.indexOf(lang));
@@ -112,41 +104,6 @@ function useX() {
     x: (k) => TEXT[k]?.[i] ?? "",
     f: (v) => (v && typeof v === "object" ? t(v) : v || ""), // database value -> current language
   };
-}
-
-/* ───────────────────────── hero ───────────────────────── */
-
-function Hero({ src }) {
-  const { x } = useX();
-  return (
-    <section className="relative h-svh min-h-[520px] overflow-hidden bg-black text-white">
-      <motion.div
-        className="absolute inset-0"
-        initial={{ scale: 1.08 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 2.4, ease: "easeOut" }}
-      >
-        <Image src={src} alt="" fill priority sizes="100vw" className="object-cover" />
-      </motion.div>
-      <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-black/40" />
-      <div
-        style={{ paddingInline: PX }}
-        className="absolute inset-x-0 bottom-0 pb-[clamp(32px,5vw,110px)]"
-      >
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-[clamp(8px,1vw,20px)] flex items-center gap-2 text-[clamp(14px,1.15vw,24px)]"
-        >
-          <Link href="/" className="font-semibold hover:text-site-accent">
-            {x("home")}
-          </Link>
-          <FiChevronRight className="rtl:rotate-180" />
-          <span>{x("title")}</span>
-        </nav>
-        <h1 className="text-[clamp(44px,5.7vw,120px)] font-bold leading-none">{x("title")}</h1>
-      </div>
-    </section>
-  );
 }
 
 /* ───────────────────────── form ───────────────────────── */
@@ -513,7 +470,7 @@ export default function ContactPage({ hero, footer }) {
     <div dir={dir} className="min-h-screen bg-site-bg text-site-text">
       <Navbar />
       <main>
-        <Hero src={hero || FALLBACK_HERO} />
+        <PageBanner image={hero} title={BANNER_TITLE} />
         <FormSection />
         <MapSection footer={footer} />
       </main>

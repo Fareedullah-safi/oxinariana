@@ -1,23 +1,19 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { FiArrowRight, FiChevronRight } from "react-icons/fi";
+import { motion } from "framer-motion";
+import { FiArrowRight } from "react-icons/fi";
 import { useSite } from "@/app/components/site/SiteProvider";
 import RichContent from "@/app/components/RichContent";
+import PageBanner from "@/app/components/site/PageBanner";
 import Navbar from "@/app/(FrontEnd)/(Homepage)/Home/Navbar";
 
-/* ═══════════════════════════════════════════════════════════
-   DEFAULT FALLBACKS (used if fields in DB are empty)
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════ DEFAULT FALLBACKS (used if fields in DB are empty) ═══════════ */
 
 const DEFAULTS = {
-  hero: "/images/about-hero.jpg",
   person: "/images/about-chairman.jpg",
   team: "/images/about-team.jpg",
   title: { en: "About Us", ps: "زموږ په اړه", fa: "درباره ما" },
-  homeLabel: { en: "Home", ps: "کور", fa: "خانه" },
   intro: {
     en: "<p>Oxin Ariana Group was founded to meet a real local need for a business partner with conviction, credibility, quality and reliable delivery. Since our establishment, we have achieved many accomplishments across Afghanistan.</p><p>I thank God for granting us these successes. I am thankful for every project of which we have been a part, and I guarantee that we will maintain these high levels of quality as we strive to grow bigger and expand further.</p>",
     ps: "<p>د اکسین اریانا ګروپ د یوې ریښتینې داخلي اړتیا د پوره کولو لپاره جوړ شو: داسې ملګری چې باور، اعتبار، کیفیت او په وخت سپارنه ولري. له تاسیس راهیسې مو په ټول افغانستان کې ډیرې بریاوې ترلاسه کړې دي.</p><p>د دې بریاوو لپاره له خدای څخه مننه کوم. د هر هغه پروژې لپاره چې برخه مو پکې درلوده مننه کوم، او ډاډ درکوم چې د لوی کېدو او پراختیا په هڅه کې به دا لوړ کیفیت وساتو.</p>",
@@ -42,11 +38,7 @@ const DEFAULTS = {
   },
 };
 
-/* ═══════════════════════════════════════════════════════════
-   shared styles & helpers
-   ═══════════════════════════════════════════════════════════ */
-
-const SIDE = "clamp(20px,7.6vw,180px)";
+/* ═══════════ shared styles & helpers ═══════════ */
 
 const fade = {
   initial: { opacity: 0, y: 40 },
@@ -57,87 +49,7 @@ const fade = {
 
 const hideBroken = (e) => (e.currentTarget.style.display = "none");
 
-/* ═══════════════════════════════════════════════════════════
-   HERO
-   ═══════════════════════════════════════════════════════════ */
-
-function Hero({ heroImage, title, homeLabel }) {
-  const { t, dir } = useSite();
-  const rtl = dir === "rtl";
-  const box = useRef(null);
-
-  const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
-
-  return (
-    <>
-      <section
-        id="about-hero"
-        ref={box}
-        dir={dir}
-        className="relative h-svh w-full overflow-hidden bg-black"
-      >
-        <motion.div style={{ y }} className="absolute inset-x-0 -top-[20%] h-[120%]">
-          <motion.img
-            src={heroImage || DEFAULTS.hero}
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-            initial={{ scale: 1.08 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-            onError={hideBroken}
-            className="h-full w-full object-cover"
-          />
-        </motion.div>
-
-        <div className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-black/25" />
-
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-x-0 z-10 font-bold leading-none tracking-[-0.03em] text-white"
-          style={{
-            paddingInline: SIDE,
-            bottom: "clamp(32px,3.5vw,80px)",
-            fontSize: "clamp(40px,4.7vw,110px)",
-          }}
-        >
-          <RichContent inline value={t(title || DEFAULTS.title)} />
-        </motion.h1>
-      </section>
-
-      <nav
-        aria-label="Breadcrumb"
-        dir={dir}
-        className="bg-site-bg transition-colors duration-500"
-        style={{ paddingInline: SIDE, paddingBlock: "clamp(16px,2.6vw,56px)" }}
-      >
-        <ol
-          className="flex items-center text-site-text"
-          style={{ fontSize: "clamp(14px,1.05vw,24px)", gap: "clamp(6px,.5vw,12px)" }}
-        >
-          <li>
-            <Link href="/" className="font-semibold transition-colors hover:text-site-accent">
-              {t(homeLabel || DEFAULTS.homeLabel)}
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <FiChevronRight className={rtl ? "rotate-180" : ""} />
-          </li>
-          <li aria-current="page" className="opacity-90">
-            <RichContent inline value={t(title || DEFAULTS.title)} />
-          </li>
-        </ol>
-      </nav>
-    </>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════
-   INTRO
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════ INTRO ═══════════ */
 
 function Intro({ intro, personImage, personName, personRole, welcome }) {
   const { t, dir } = useSite();
@@ -194,10 +106,7 @@ function Intro({ intro, personImage, personName, personRole, welcome }) {
       {/* Welcome */}
       <motion.div
         {...fade}
-        style={{
-          marginTop: "clamp(32px,8vw,190px)",
-          fontSize: "clamp(16px,1.32vw,32px)",
-        }}
+        style={{ marginTop: "clamp(32px,8vw,190px)", fontSize: "clamp(16px,1.32vw,32px)" }}
       >
         <RichContent
           value={t(welcome || DEFAULTS.welcome)}
@@ -208,9 +117,7 @@ function Intro({ intro, personImage, personName, personRole, welcome }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════
-   CTA
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════ CTA ═══════════ */
 
 function Cta({ teamImage, eyebrow, line1, line2, button, href, text }) {
   const { t, dir } = useSite();
@@ -309,16 +216,18 @@ function Cta({ teamImage, eyebrow, line1, line2, button, href, text }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════
-   THE PAGE
-   ═══════════════════════════════════════════════════════════ */
+/* ═══════════ THE PAGE ═══════════ */
 
 export default function AboutPage({ content = {} }) {
   return (
     <>
       <Navbar />
       <main>
-        <Hero heroImage={content.hero} title={content.title} homeLabel={content.homeLabel} />
+        <PageBanner
+          image={content.hero}
+          title={content.title || DEFAULTS.title}
+          homeLabel={content.homeLabel}
+        />
         <Intro
           intro={content.intro}
           personImage={content.person}

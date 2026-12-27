@@ -33,9 +33,11 @@ export const UI = {
 export const UI_KEYS = Object.keys(UI);
 // Languages of the site and of the admin editor. To add one later, add one line here.
 export const LANGUAGES = [
-  { code: "en", short: "EN", label: "English" },
-  { code: "ps", short: "PS", label: "پښتو" },
-  { code: "fa", short: "FA", label: "دری" },
+  { code: "en", short: "EN", label: "English", dir: "ltr" },
+  { code: "ps", short: "PS", label: "پښتو", dir: "rtl" },
+  { code: "fa", short: "FA", label: "دری", dir: "rtl" },
+  // we can add more languages like this
+  // { code: "us", short: "US", label: "USA", dir: "ltr" },
 ];
 
 export const LINK = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
@@ -271,7 +273,13 @@ export const SECTIONS = {
     name: "Home · Businesses Slider",
     group: "Pages",
     icon: "Home",
-    description: "The photo slider under the video. It slides by itself every 2 seconds.",
+    description:
+      "The photo slider under the video, and the Our Businesses page. It slides by itself every 2 seconds.",
+    fields: [
+      ltext("eyebrow", { label: "Businesses page: small label", max: 30 }),
+      ltext("heading", { label: "Businesses page: heading", max: 120 }),
+      ltext("intro", { label: "Businesses page: short text", multiline: true, max: 300 }),
+    ],
     cardName: "Business",
     labelKey: "title",
     minCards: 1,
@@ -289,6 +297,11 @@ export const SECTIONS = {
         ratio: 16 / 10,
         hint: "Landscape photo. You can crop it when you upload.",
       }),
+      rich("description", {
+        label: "Description (Our Businesses page)",
+        max: 4000,
+        hint: "Long text for the Our Businesses page. Write it in English, پښتو and دری.",
+      }),
       link("href", {
         label: "Read More button link",
         required: true,
@@ -297,35 +310,78 @@ export const SECTIONS = {
       }),
     ],
     defaults: {
+      content: {
+        eyebrow: { en: "What we do", ps: "موږ څه کوو", fa: "کارهای ما" },
+        heading: {
+          en: "Built on quality, trust and long-term partnerships.",
+          ps: "په کیفیت، باور او اوږدمهالو همکاریو ولاړ.",
+          fa: "بنا شده بر کیفیت، اعتماد و همکاری‌های بلندمدت.",
+        },
+        intro: {
+          en: "Explore the sectors where Oxin Ariana Group delivers exceptional services across Afghanistan.",
+          ps: "هغه برخې وپیژنئ چې اکسین اریانا ګروپ په ټول افغانستان کې پکې ځانګړې خدمتونه وړاندې کوي.",
+          fa: "بخش‌هایی را بشناسید که گروه اکسین آریانا در سراسر افغانستان در آن‌ها خدمات برجسته ارائه می‌دهد.",
+        },
+      },
       cards: seed([
         {
           title: { en: "Construction", ps: "ودانۍ", fa: "ساختمان‌سازی" },
           image: "",
+          description: {
+            en: "<p>Construction is where Oxin Ariana Group began. We plan, design and build <strong>roads, bridges, schools, hospitals, offices and homes</strong> across Afghanistan, with one promise: to deliver on time, on budget and to the highest standard.</p><p>Our engineers, site managers and skilled workers follow strict quality checks at every stage, from the first survey and design to the final handover. We use proven materials and modern machinery, and we put the <strong>safety</strong> of our people and the communities around our sites first.</p><p>Our clients include government bodies, international organisations and private companies. They return to us because we communicate openly, solve problems early and stand behind our work long after a project is finished.</p>",
+            ps: "<p>ودانیز برخه هغه ځای دی چې اکسین اریانا ګروپ له همدې ځایه پیل کړ. موږ په ټول افغانستان کې <strong>سړکونه، پلونه، ښوونځي، روغتونونه، دفترونه او کورونه</strong> پلان، ډیزاین او جوړوو، او یوه ژمنه لرو: په وخت، د بودیجې په چوکاټ کې او د لوړ معیار سره کار سپارل.</p><p>زموږ انجنیران، د کار د ځای مدیران او ماهر کارګران په هر پړاو کې، له لومړي سروې او ډیزاین څخه تر وروستي تسلیمۍ پورې، د کیفیت سخت کنټرول تعقیبوي. موږ ثابت شوي مواد او عصري ماشینونه کاروو، او د خپلو کارکوونکو او د کار شاوخوا ټولنو <strong>خوندیتوب</strong> ته لومړیتوب ورکوو.</p><p>زموږ پیرودونکي دولتي ادارې، نړیوالې موسسې او خصوصي شرکتونه دي. دوی بیا موږ ته راځي ځکه چې موږ په پرانیستې توګه اړیکه نیسو، ستونزې وختي حل کوو، او د پروژې له پای ته رسېدو وروسته هم د خپل کار شاته ولاړ یو.</p>",
+            fa: "<p>ساختمان‌سازی جایی است که گروه اکسین آریانا از آنجا آغاز کرد. ما در سراسر افغانستان <strong>جاده‌ها، پل‌ها، مکاتب، شفاخانه‌ها، دفاتر و خانه‌ها</strong> را برنامه‌ریزی، طراحی و می‌سازیم، با یک وعده: تحویل به‌موقع، در چارچوب بودجه و با بالاترین معیار.</p><p>انجنیران، مدیران پروژه و کارگران ماهر ما در هر مرحله، از نخستین سروی و طراحی تا تحویل نهایی، کنترل‌های دقیق کیفیت را دنبال می‌کنند. ما از مواد آزموده‌شده و ماشین‌آلات مدرن استفاده می‌کنیم و <strong>ایمنی</strong> کارکنان و جوامع اطراف پروژه‌ها را در اولویت می‌گذاریم.</p><p>مشتریان ما نهادهای دولتی، سازمان‌های بین‌المللی و شرکت‌های خصوصی هستند. آن‌ها دوباره به سراغ ما می‌آیند، زیرا ما شفاف ارتباط می‌گیریم، مشکلات را زود حل می‌کنیم و حتی پس از پایان پروژه پشت کارمان می‌ایستیم.</p>",
+          },
           href: "/businesses/construction",
         },
         {
           title: { en: "Agriculture", ps: "کرنه", fa: "کشاورزی" },
           image: "",
+          description: {
+            en: "<p>Agriculture is the backbone of Afghanistan's economy, and we are proud to support it. Our agriculture business works with <strong>local farmers</strong> to grow more, waste less and earn a fair income from their land.</p><p>We bring modern farming methods, quality seeds, efficient irrigation and practical training to the field. By using water and land wisely, farmers can raise higher yields even in dry seasons, while protecting the soil for the next generation.</p><p>We also help farmers reach the market, with storage, transport and fair purchasing. Strong farms mean stronger families, more jobs in the villages and <strong>safer food supplies</strong> for the whole country.</p>",
+            ps: "<p>کرنه د افغانستان د اقتصاد ملا ده، او موږ د هغې په ملاتړ ویاړو. زموږ د کرنې سوداګري له <strong>سیمه ییزو بزګرانو</strong> سره کار کوي چې ډیر حاصل ترلاسه کړي، لږ ضایع کړي او د خپلې ځمکې څخه عادلانه عاید ومومي.</p><p>موږ عصري کرنیز طریقې، کیفیتي تخمونه، موثره اوبولګول او عملي روزنې میدان ته راوړو. کله چې بزګر اوبه او ځمکه په هوښیارۍ سره وکاروي، حتی په وچو فصلونو کې هم ډیر حاصل اخلي، او ځمکه د راتلونکې نسل لپاره ساتي.</p><p>موږ بزګرانو سره د بازار په موندلو کې هم مرسته کوو، د ذخیرې، ترانسپورت او عادلانه پیرود له لارې. پیاوړې فارمونه یعنې پیاوړې کورنۍ، په کلیو کې ډیرې دندې او د ټول هېواد لپاره <strong>خوندي خوراکي توکي</strong>.</p>",
+            fa: "<p>کشاورزی ستون فقرات اقتصاد افغانستان است و ما به حمایت از آن افتخار می‌کنیم. بخش کشاورزی ما با <strong>دهقانان محلی</strong> کار می‌کند تا محصول بیشتری برداشت کنند، کمتر ضایع کنند و از زمین خود درآمد عادلانه به دست آورند.</p><p>ما روش‌های مدرن زراعت، بذر باکیفیت، آبیاری مؤثر و آموزش‌های عملی را به مزرعه می‌آوریم. وقتی آب و زمین هوشمندانه مصرف شود، دهقانان حتی در فصل‌های خشک هم محصول بیشتری می‌گیرند و خاک برای نسل بعدی حفظ می‌شود.</p><p>ما همچنین با انبارداری، ترانسپورت و خرید عادلانه به دهقانان کمک می‌کنیم به بازار برسند. مزارع قوی یعنی خانواده‌های قوی‌تر، کار بیشتر در روستاها و <strong>غذای امن‌تر</strong> برای کل کشور.</p>",
+          },
           href: "/businesses/agriculture",
         },
         {
           title: { en: "Medical", ps: "طبي", fa: "طبی" },
           image: "",
+          description: {
+            en: "<p>Good health is the foundation of every strong community. Our medical business builds and runs <strong>well-equipped clinics and medical centres</strong> that bring modern care closer to the families who need it.</p><p>Our centres are staffed by qualified doctors, nurses and technicians, and supported by up-to-date equipment and clean, safe facilities. We offer general consultation, diagnostics, maternity and child care, and emergency support, all with respect and privacy for every patient.</p><p>We believe quality healthcare should not depend on where you live. That is why we keep investing in new locations, training for our staff and fair prices, so more people can receive the care they deserve.</p>",
+            ps: "<p>ښه روغتیا د هرې پیاوړې ټولنې بنسټ دی. زموږ طبي سوداګري <strong>ښه سمبال کلینیکونه او طبي مرکزونه</strong> جوړوي او چلوي چې عصري روغتیایي خدمات هغو کورنیو ته نږدې کوي چې ورته اړتیا لري.</p><p>زموږ په مرکزونو کې وړ ډاکټران، نرسان او تخنیکران کار کوي، او نوي تجهیزات او پاک او خوندي ځایونه ورسره ملاتړ کوي. موږ عمومي معاینې، تشخیصیه خدمات، د میندو او ماشومانو پاملرنه او بیړنی ملاتړ وړاندې کوو، او د هر ناروغ درناوی او محرمیت ساتو.</p><p>موږ باور لرو چې کیفیتي روغتیایي پاملرنه باید د دې پورې اړه ونلري چې تاسو چیرته ژوند کوئ. له همدې امله په نویو ځایونو، د کارکوونکو په روزنه او عادلانه بیو کې پانګونه کوو، څو ډیر خلک هغه پاملرنه ترلاسه کړي چې مستحق یې دي.</p>",
+            fa: "<p>سلامت خوب بنیاد هر جامعه قوی است. بخش درمانی ما <strong>کلینیک‌ها و مراکز درمانی مجهز</strong> می‌سازد و اداره می‌کند تا خدمات درمانی مدرن را به خانواده‌هایی که به آن نیاز دارند نزدیک‌تر کند.</p><p>در مراکز ما داکتران، نرس‌ها و تکنیسین‌های مجرب کار می‌کنند و تجهیزات به‌روز و محیط پاک و ایمن از آن‌ها پشتیبانی می‌کند. ما معاینه عمومی، تشخیص، مراقبت از مادر و کودک و کمک‌های اضطراری را با احترام و حفظ حریم خصوصی هر مریض ارائه می‌دهیم.</p><p>ما باور داریم که مراقبت صحی باکیفیت نباید به محل زندگی شما بستگی داشته باشد. به همین دلیل در مراکز جدید، آموزش کارکنان و قیمت‌های عادلانه سرمایه‌گذاری می‌کنیم تا افراد بیشتری از مراقبتی که شایسته آن هستند برخوردار شوند.</p>",
+          },
           href: "/businesses/medical",
         },
         {
           title: { en: "Education", ps: "زده کړه", fa: "آموزش" },
           image: "",
+          description: {
+            en: "<p>Education opens the door to a better future, and it is one of the most important investments we make. Our education business supports <strong>schools, learning centres and training programmes</strong> that give young people the skills they need to succeed.</p><p>We focus on quality teaching, safe and comfortable classrooms, and modern learning materials. Alongside the regular curriculum, we offer language courses, computer skills and professional training that prepare students for real jobs.</p><p>Every student deserves a chance to learn. We work closely with families and local communities to make education reachable for everyone, and to build a generation that will lead Afghanistan with <strong>knowledge and confidence</strong>.</p>",
+            ps: "<p>زده کړه د ښه راتلونکي دروازه پرانیزي، او دا یوه تر ټولو مهمه پانګونه ده چې موږ یې کوو. زموږ د زده کړې سوداګري <strong>ښوونځي، زده کړې مرکزونه او روزنیز پروګرامونه</strong> ملاتړ کوي چې ځوانانو ته هغه مهارتونه ورکوي چې د بریالیتوب لپاره ورته اړتیا لري.</p><p>موږ په کیفیتي تدریس، خوندي او آرامو ټولګیو او عصري زده کړیزو موادو تمرکز کوو. د عادي نصاب تر څنګ، ژبنۍ کورسونه، د کمپیوټر مهارتونه او مسلکي روزنې وړاندې کوو چې زده کوونکي د ریښتینو دندو لپاره چمتو کوي.</p><p>هر زده کوونکی د زده کړې حق لري. موږ له کورنیو او سیمه ییزو ټولنو سره نږدې کار کوو چې زده کړه د هر چا لپاره السرسې وړ شي، او داسې نسل جوړ کړو چې افغانستان په <strong>پوهې او باور</strong> سره رهبري کړي.</p>",
+            fa: "<p>آموزش دروازه آینده بهتر را باز می‌کند و یکی از مهم‌ترین سرمایه‌گذاری‌های ماست. بخش آموزش ما از <strong>مکاتب، مراکز آموزشی و برنامه‌های تربیتی</strong> حمایت می‌کند که مهارت‌های لازم برای موفقیت را به جوانان می‌دهد.</p><p>ما بر تدریس باکیفیت، صنف‌های ایمن و راحت و مواد آموزشی مدرن تمرکز داریم. در کنار نصاب عادی، کورس‌های زبان، مهارت‌های کمپیوتر و آموزش‌های حرفه‌ای ارائه می‌دهیم که شاگردان را برای کار واقعی آماده می‌کند.</p><p>هر شاگرد حق یادگیری دارد. ما با خانواده‌ها و جوامع محلی نزدیک کار می‌کنیم تا آموزش برای همه در دسترس باشد و نسلی بسازیم که افغانستان را با <strong>دانش و اعتمادبه‌نفس</strong> رهبری کند.</p>",
+          },
           href: "/businesses/education",
         },
         {
           title: { en: "Real Estate", ps: "املاک", fa: "املاک" },
           image: "",
+          description: {
+            en: "<p>A home or an office is often the biggest decision a person makes. Our real estate business helps families and companies <strong>buy, sell, rent and develop property</strong> with honest advice and full transparency.</p><p>We develop residential and commercial projects with careful planning, good locations and reliable construction. Every property is checked for clear ownership and fair value, so our clients can decide with confidence and without hidden surprises.</p><p>From the first visit to the final paperwork, our team stays beside you. We think in the long term, and we measure our success by the value our clients gain years after they sign.</p>",
+            ps: "<p>کور یا دفتر ډیری وختونه تر ټولو لوی پریکړه وي چې یو انسان یې کوي. زموږ د املاکو سوداګري کورنیو او شرکتونو سره مرسته کوي چې په صادقانه مشوره او بشپړ شفافیت سره <strong>ملکیت وپېري، وپلورې، کرایه کړي او جوړ کړي</strong>.</p><p>موږ استوګنیز او سوداګریز پروژې په دقیق پلان، ښو موقعیتونو او باوري ودانیز کار سره جوړوو. هر ملکیت د روښانه ملکیت او عادلانه ارزښت لپاره ارزول کېږي، څو زموږ پیرودونکي په ډاډ او پټو ستونزو پرته پریکړه وکړي.</p><p>له لومړي لیدنې تر وروستیو سندونو پورې، زموږ ټیم ستاسو تر څنګ ولاړ وي. موږ اوږدمهاله فکر کوو، او خپل بریا د هغه ارزښت په اندازه ګڼو چې پیرودونکي یې د لاسلیک څو کاله وروسته ترلاسه کوي.</p>",
+            fa: "<p>خانه یا دفتر اغلب بزرگ‌ترین تصمیمی است که یک نفر می‌گیرد. بخش املاک ما به خانواده‌ها و شرکت‌ها کمک می‌کند با مشاوره صادقانه و شفافیت کامل <strong>ملک بخرند، بفروشند، کرایه کنند و بسازند</strong>.</p><p>ما پروژه‌های مسکونی و تجارتی را با برنامه‌ریزی دقیق، موقعیت‌های خوب و ساخت‌وساز مطمئن می‌سازیم. هر ملک از نظر مالکیت روشن و ارزش عادلانه بررسی می‌شود تا مشتریان ما با اطمینان و بدون سورپرایز پنهان تصمیم بگیرند.</p><p>از نخستین بازدید تا آخرین سند، تیم ما در کنار شماست. ما بلندمدت فکر می‌کنیم و موفقیت خود را با ارزشی می‌سنجیم که مشتریان سال‌ها پس از امضا به دست می‌آورند.</p>",
+          },
           href: "/businesses/real-estate",
         },
         {
           title: { en: "Investment", ps: "پانګونه", fa: "سرمایه‌گذاری" },
           image: "",
+          description: {
+            en: "<p>Investment is how we turn today's resources into tomorrow's opportunities. Our investment business builds <strong>long-term partnerships</strong> with public and private partners and backs projects that create jobs and lasting value for Afghanistan.</p><p>We look for solid ideas with a clear plan, honest numbers and a real benefit for the community. Every project is studied carefully for risk and return, and we stay involved after the investment, supporting management and growth.</p><p>Trust is at the centre of everything we do. We share information openly, keep our promises and treat every partner as a partner for generations, not just for a single deal.</p>",
+            ps: "<p>پانګونه هغه لار ده چې موږ د نن سرچینې د سبا په فرصتونو بدلوو. زموږ د پانګونې سوداګري له دولتي او خصوصي ملګرو سره <strong>اوږدمهاله ملګرتیاوې</strong> جوړوي او هغه پروژې ملاتړ کوي چې دندې او افغانستان ته دايمي ارزښت جوړوي.</p><p>موږ داسې قوي فکرونه لټوو چې روښانه پلان، صادقې شمېرې او د ټولنې لپاره ریښتینی ګټه ولري. هره پروژه د خطر او ګټې له اړخه په دقت سره څېړل کېږي، او له پانګونې وروسته هم موږ په مدیریت او وده کې ملاتړ کوو.</p><p>باور زموږ د هر کار په مرکز کې دی. موږ معلومات په پرانیستې توګه شریکوو، خپلې ژمنې ترسره کوو، او هر ملګری د څو نسلونو ملګری ګڼو، نه یوازې د یوې معاملې.</p>",
+            fa: "<p>سرمایه‌گذاری راهی است که منابع امروز را به فرصت‌های فردا تبدیل می‌کنیم. بخش سرمایه‌گذاری ما با شرکای دولتی و خصوصی <strong>همکاری‌های بلندمدت</strong> می‌سازد و از پروژه‌هایی حمایت می‌کند که کار و ارزش پایدار برای افغانستان ایجاد می‌کنند.</p><p>ما به دنبال ایده‌های محکم با برنامه روشن، ارقام صادقانه و منفعت واقعی برای جامعه هستیم. هر پروژه از نظر ریسک و بازده با دقت بررسی می‌شود و ما پس از سرمایه‌گذاری هم در مدیریت و رشد در کنار پروژه می‌مانیم.</p><p>اعتماد در مرکز همه کارهای ماست. ما اطلاعات را شفاف در میان می‌گذاریم، به وعده‌هایمان عمل می‌کنیم و هر شریک را شریک نسل‌ها می‌دانیم، نه فقط برای یک معامله.</p>",
+          },
           href: "/businesses/investment",
         },
       ]),
