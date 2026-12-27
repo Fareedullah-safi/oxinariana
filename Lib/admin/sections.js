@@ -46,8 +46,14 @@ export const LINK = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 export const strip = (s) =>
   String(s ?? "")
+    .replace(/<\/(p|li|h[1-6]|blockquote|div)>|<br\s*\/?>/gi, " ")
     .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/g, " ")
+    .replace(/&nbsp;|&#160;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
 // text in the current language, falling back to English, then to any language
@@ -139,7 +145,7 @@ export const SECTIONS = {
             { label: { en: "Medical", ps: "طبي", fa: "طبی" }, href: "/businesses/medical" },
           ]),
         },
-        { label: { en: "Blog", ps: "بلاګ", fa: "وبلاگ" }, href: "/blog" },
+        { label: { en: "News", ps: "خبرونه", fa: "اخبار" }, href: "/news" },
         { label: { en: "About", ps: "زموږ په اړه", fa: "درباره ما" }, href: "/about" },
         { label: { en: "Contact", ps: "اړیکه", fa: "تماس" }, href: "/contact" },
       ]),
@@ -479,16 +485,24 @@ export const SECTIONS = {
       ]),
     },
   },
-
   blog: {
-    name: "Blog / News",
+    name: "News",
     group: "Pages",
     icon: "Home",
-    description: "Posts of the Blog page. The newest 3 appear on Home.",
+    description: "Articles of the News page (/news). The newest 3 appear on Home.",
     fields: [
+      // Home page heading
       ltext("eyebrow", { max: 30 }),
       rich("title", { line: true, max: 80 }),
       ltext("buttonLabel", { max: 30 }),
+      // News page
+      ltext("pageTitle", { label: "News page: banner title", max: 30 }),
+      ltext("heading", { label: "News page: heading", max: 80 }),
+      ltext("intro", { label: "News page: intro", multiline: true, max: 300 }),
+      ltext("postedBy", { label: "Label: Posted by", max: 30 }),
+      ltext("readLabel", { label: "Label: min read", max: 30 }),
+      ltext("backLabel", { label: "Label: back to all news", max: 30 }),
+      ltext("emptyLabel", { label: "Label: no news yet", max: 60 }),
     ],
     cardName: "Post",
     labelKey: "title",
@@ -506,74 +520,96 @@ export const SECTIONS = {
       number("readTime", { label: "Read time (minutes)", min: 1, max: 60 }),
       image("image", { ratio: 1 }),
       ltext("excerpt", { multiline: true, max: 300 }),
-      rich("body"),
+      rich("body", {
+        label: "Article text (News page)",
+        max: 6000,
+        hint: "The full article shown on /news/<slug>. Use Heading and List for long articles.",
+      }),
     ],
     defaults: {
       content: {
         eyebrow: { en: "News", ps: "خبرونه", fa: "اخبار" },
         title: { en: "Latest Media", ps: "وروستي خبرونه", fa: "آخرین رسانه‌ها" },
         buttonLabel: { en: "Read More News", ps: "نور خبرونه ولولئ", fa: "اخبار بیشتر" },
+        pageTitle: { en: "News", ps: "خبرونه", fa: "اخبار" },
+        heading: { en: "News & Updates", ps: "خبرونه او تازه معلومات", fa: "اخبار و رویدادها" },
+        intro: {
+          en: "Stories, announcements and updates from across our group and its businesses.",
+          ps: "زموږ د ګروپ او سوداګریو خبرونه، اعلانونه او تازه معلومات.",
+          fa: "اخبار، اعلان‌ها و تازه‌ترین رویدادهای گروپ و شرکت‌های ما.",
+        },
+        postedBy: { en: "Posted by", ps: "خپرونکی", fa: "منتشر شده توسط" },
+        readLabel: { en: "min read", ps: "دقیقې لوست", fa: "دقیقه مطالعه" },
+        backLabel: { en: "All News", ps: "ټول خبرونه", fa: "همه اخبار" },
+        emptyLabel: { en: "No news yet.", ps: "تر اوسه خبرونه نشته.", fa: "هنوز خبری نیست." },
       },
       // Sample posts: edit or delete them in the admin.
+      // The English title must become the slug (Road project completed → road-project-completed).
       cards: seed([
         {
           title: {
-            en: "New road project completed ahead of schedule",
-            ps: "د سړک نوې پروژه د مهال ویش څخه مخکې بشپړه شوه",
-            fa: "پروژه جدید جاده زودتر از موعد تکمیل شد",
+            en: "Road project completed",
+            ps: "د سړک پروژه بشپړه شوه",
+            fa: "پروژه سرک تکمیل شد",
           },
           slug: "road-project-completed",
-          date: "2025-05-12",
+          date: "2025-02-20",
           category: { en: "Construction", ps: "ودانۍ", fa: "ساختمان‌سازی" },
-          readTime: 4,
-          image: "",
-          excerpt: {
-            en: "Our team finished the new road project ahead of schedule.",
-            ps: "زموږ ټیم د سړک نوې پروژه د مهال ویش څخه مخکې بشپړه کړه.",
-            fa: "تیم ما پروژه جدید جاده را زودتر از موعد به پایان رساند.",
-          },
-          body: {
-            en: "<p>Our team finished the new road project ahead of schedule, with quality checks passed at every stage.</p><p>Replace this text with your own article in the admin.</p>",
-          },
-        },
-        {
-          title: {
-            en: "Modern farming programme launched",
-            ps: "د عصري کرنې پروګرام پیل شو",
-            fa: "برنامه کشاورزی مدرن آغاز شد",
-          },
-          slug: "modern-farming-programme",
-          date: "2025-04-20",
-          category: { en: "Agriculture", ps: "کرنه", fa: "کشاورزی" },
           readTime: 3,
           image: "",
           excerpt: {
-            en: "A new programme helps local farmers grow more with less water.",
-            ps: "یو نوی پروګرام سیمه ییزو بزګرانو سره مرسته کوي چې په لږ اوبو ډیر حاصل ترلاسه کړي.",
-            fa: "یک برنامه جدید به کشاورزان محلی کمک می‌کند با آب کمتر محصول بیشتری بگیرند.",
+            en: "A new road now connects nearby communities with the main highway.",
+            ps: "نوی سړک اوس نږدې ټولنې له اصلي لویې لارې سره نښلوي.",
+            fa: "سرک جدید اکنون جوامع نزدیک را به شاهراه اصلی وصل می‌کند.",
           },
           body: {
-            en: "<p>A new programme helps local farmers grow more with less water.</p><p>Replace this text with your own article in the admin.</p>",
+            en: "<p>Oxin Ariana Group has successfully completed a <strong>new road project</strong> that connects nearby communities with the main highway. The road was finished on schedule, and it is now open to the families, farmers, students and businesses who use it every day.</p><h2>About the project</h2><p>Our engineers surveyed the route, designed the road for heavy traffic and built it with strong foundations, proper drainage and clear safety signs. Every layer was tested before the next one was laid, so the road stays in good condition for many years, even in rain and snow.</p><p>Local workers were hired for most of the jobs on site, and each of them received safety training before work began.</p><h2>What the road brings</h2><ul><li>Shorter and safer journeys for families and students</li><li>Easier transport of crops and goods to the market</li><li>Faster access to clinics, hospitals and emergency services</li><li>New opportunities for shops and small businesses along the route</li></ul><p>This project shows how we work: careful planning, quality materials and respect for the communities around us. Our teams are already preparing the next phase, and we will share updates on our news page.</p>",
+            ps: "<p>اکسین اریانا ګروپ یوه <strong>نوې سړک پروژه</strong> په بریالیتوب سره بشپړه کړه چې نږدې ټولنې له اصلي لویې لارې سره نښلوي. سړک په وخت پای ته ورسید، او اوس هغو کورنیو، بزګرانو، زده کوونکو او سوداګرو ته پرانیستی دی چې هره ورځ ترې کار اخلي.</p><h2>د پروژې په اړه</h2><p>زموږ انجنیرانو لار سروې کړه، سړک یې د درنې ترافیک لپاره ډیزاین کړ او د قوي بنسټ، سم اوبه ایستنې او روښانه د خوندیتوب نښو سره یې جوړ کړ. هر پوړ د بل پوړ له غوړولو مخکې ازمویل شو، نو سړک د ډیرو کلونو لپاره، حتی په باران او واورو کې هم، ښه پاتې کېږي.</p><p>په ځای کې د ډیرو دندو لپاره سیمه ییز کارګر استخدام شول، او هر یو ته د کار له پیل مخکې د خوندیتوب روزنه ورکړل شوه.</p><h2>سړک څه راوړي</h2><ul><li>کورنیو او زده کوونکو ته لنډې او خوندي سفرونه</li><li>بازار ته د حاصلاتو او توکو اسانه ترانسپورت</li><li>کلینیکونو، روغتونونو او بیړنیو خدمتونو ته چټک لاسرسی</li><li>د لارې په اوږدو کې د دوکانونو او کوچنیو سوداګریو لپاره نوي فرصتونه</li></ul><p>دا پروژه زموږ د کار طریقه ښیي: دقیق پلان، کیفیتي مواد او د شاوخوا ټولنو درناوی. زموږ ټیمونه لا اوس د راتلونکي پړاو لپاره چمتو کېږي، او تازه معلومات به زموږ د خبرونو په پاڼه کې درسره شریک کړو.</p>",
+            fa: "<p>گروه اکسین آریانا یک <strong>پروژه جدید سرک</strong> را با موفقیت تکمیل کرد که جوامع نزدیک را به شاهراه اصلی وصل می‌کند. سرک طبق برنامه تمام شد و اکنون برای خانواده‌ها، دهقانان، شاگردان و تاجرانی که هر روز از آن استفاده می‌کنند باز است.</p><h2>درباره پروژه</h2><p>انجنیران ما مسیر را سروی کردند، سرک را برای ترافیک سنگین طراحی کردند و با بنیاد محکم، کانال آبرو مناسب و تابلوهای واضح ایمنی ساختند. هر لایه پیش از لایه بعدی آزمایش شد، بنابراین سرک سال‌های زیاد، حتی در باران و برف، در وضعیت خوب می‌ماند.</p><p>برای بیشتر کارها در محل پروژه کارگران محلی استخدام شدند و هر کدام پیش از شروع کار آموزش ایمنی دیدند.</p><h2>سرک چه چیزی می‌آورد</h2><ul><li>سفرهای کوتاه‌تر و امن‌تر برای خانواده‌ها و شاگردان</li><li>انتقال آسان‌تر محصولات و اجناس به بازار</li><li>دسترسی سریع‌تر به کلینیک‌ها، شفاخانه‌ها و خدمات اضطراری</li><li>فرصت‌های تازه برای دکان‌ها و کسب‌وکارهای کوچک در امتداد مسیر</li></ul><p>این پروژه شیوه کار ما را نشان می‌دهد: برنامه‌ریزی دقیق، مواد باکیفیت و احترام به جوامع اطراف. تیم‌های ما همین حالا برای مرحله بعدی آماده می‌شوند و اخبار تازه را در صفحه اخبار با شما در میان می‌گذاریم.</p>",
           },
         },
         {
           title: {
-            en: "New medical centre opens its doors",
-            ps: "نوی طبي مرکز خپل دروازې پرانیستې",
-            fa: "مرکز درمانی جدید افتتاح شد",
+            en: "Technical training partnership",
+            ps: "د تخنیکي روزنې ملګرتیا",
+            fa: "همکاری آموزش فنی",
           },
-          slug: "new-medical-centre",
-          date: "2025-03-08",
-          category: { en: "Medical", ps: "طبي", fa: "طبی" },
-          readTime: 5,
+          slug: "technical-training-partnership",
+          date: "2025-02-14",
+          category: { en: "Education", ps: "زده کړه", fa: "آموزش" },
+          readTime: 3,
           image: "",
           excerpt: {
-            en: "The new centre brings modern healthcare closer to the community.",
-            ps: "نوی مرکز عصري روغتیایي خدمات ټولنې ته نږدې کوي.",
-            fa: "مرکز جدید خدمات درمانی مدرن را به جامعه نزدیک‌تر می‌کند.",
+            en: "A three-year programme gives 500 young engineers practical, job-ready skills.",
+            ps: "درې کلن پروګرام ۵۰۰ ځوانو انجنیرانو ته عملي مهارتونه ورکوي.",
+            fa: "یک برنامه سه‌ساله به ۵۰۰ مهندس جوان مهارت‌های عملی می‌دهد.",
           },
           body: {
-            en: "<p>The new centre brings modern healthcare closer to the community.</p><p>Replace this text with your own article in the admin.</p>",
+            en: "<p>Oxin Ariana Group has signed a <strong>technical training partnership</strong> that will give 500 young engineers practical, job-ready skills over the next three years. The programme combines classroom teaching with hands-on work in real projects, so graduates leave with experience as well as certificates.</p><h2>What students will learn</h2><p>The courses are designed together with our own engineers, so students learn exactly what the industry needs today.</p><ul><li>Civil and structural engineering</li><li>Modern construction methods</li><li>Project management</li><li>Site safety and quality control</li></ul><h2>Support after graduation</h2><p>Every student is paired with an experienced mentor from our companies, and the best graduates are offered placements in the group's construction, real estate and agriculture businesses.</p><p>The partnership is part of our long-term commitment to <strong>education and local talent</strong>. By investing in young people today, we are building the skilled workforce that Afghanistan's growing industries will need tomorrow. Enrolment details will be announced soon through our official channels.</p>",
+            ps: "<p>اکسین اریانا ګروپ د <strong>تخنیکي روزنې یو ملګرتیا تړون</strong> السلیک کړ، چې په راتلونکو درېو کلونو کې به ۵۰۰ ځوانو انجنیرانو ته عملي او د کار لپاره چمتو مهارتونه ورکړي. دا پروګرام ټولګیوال زده کړه د حقیقي پروژو له عملي کار سره یوځای کوي، ترڅو فارغان د تصدیق لیک سربیره تجربه هم ترلاسه کړي.</p><h2>زده کوونکي به څه زده کړي</h2><p>کورسونه زموږ د انجنیرانو په ګډون جوړ شوي، نو زده کوونکي هغه څه زده کوي چې صنعت نن ورته اړتیا لري.</p><ul><li>ملکي او جوړښتي انجنیري</li><li>د ودانۍ نوې میتودونه</li><li>د پروژو مدیریت</li><li>د کار ځای خوندیتوب او د کیفیت کنټرول</li></ul><h2>له فراغت وروسته ملاتړ</h2><p>هر زده کوونکی زموږ د شرکتونو له یو تجربه لرونکي لارښود سره یوځای کېږي، او غوره فارغان د ګروپ په ودانیو، املاکو او کرنې سوداګریو کې د کار فرصت ترلاسه کوي.</p><p>دا ملګرتیا د <strong>زده کړې او ځایي استعدادونو</strong> ته زموږ د اوږدمهالې ژمنې یوه برخه ده. نن په ځوانانو پانګونه کوو ترڅو داسې ماهر کاري ځواک جوړ کړو چې سبا به د افغانستان وده کوونکو صنعتونو ته اړتیا ولري. د نوم لیکنې جزئیات به ژر زموږ د رسمي کانالونو له لارې اعلان شي.</p>",
+            fa: "<p>گروه اکسین آریانا یک <strong>تفاهم‌نامه همکاری در آموزش فنی</strong> امضا کرد که طی سه سال آینده به ۵۰۰ مهندس جوان مهارت‌های عملی و آماده کار می‌دهد. این برنامه آموزش صنفی را با کار عملی در پروژه‌های واقعی ترکیب می‌کند تا فارغان علاوه بر سند، تجربه هم به دست آورند.</p><h2>محصلان چه یاد می‌گیرند</h2><p>دوره‌ها همراه با انجنیران خود ما طراحی شده‌اند، بنابراین محصلان دقیقاً چیزی را یاد می‌گیرند که صنعت امروز به آن نیاز دارد.</p><ul><li>مهندسی ملکی و ساختمانی</li><li>روش‌های جدید ساخت‌وساز</li><li>مدیریت پروژه</li><li>ایمنی محل کار و کنترل کیفیت</li></ul><h2>حمایت پس از فراغت</h2><p>هر محصل با یک مربی باتجربه از شرکت‌های ما همراه می‌شود و بهترین فارغان در بخش‌های ساختمانی، املاک و زراعت گروه جذب می‌شوند.</p><p>این همکاری بخشی از تعهد درازمدت ما به <strong>آموزش و استعدادهای محلی</strong> است. با سرمایه‌گذاری بر جوانان امروز، نیروی کار ماهری می‌سازیم که صنایع رو به رشد افغانستان فردا به آن نیاز دارند. جزئیات ثبت‌نام به زودی از طریق کانال‌های رسمی ما اعلان می‌شود.</p>",
+          },
+        },
+        {
+          title: {
+            en: "Investment forum brings partners together",
+            ps: "د پانګونې فورم ملګري سره راټولوي",
+            fa: "فورم سرمایه‌گذاری شرکا را گرد هم می‌آورد",
+          },
+          slug: "investment-forum-brings-partners-together",
+          date: "2024-12-10",
+          category: { en: "Investment", ps: "پانګونه", fa: "سرمایه‌گذاری" },
+          readTime: 3,
+          image: "",
+          excerpt: {
+            en: "Business leaders and investors met to discuss opportunities across our sectors.",
+            ps: "سوداګر مشران او پانګوال د زموږ په سکتورونو کې د فرصتونو د څیړلو لپاره سره ولیدل.",
+            fa: "رهبران تجارت و سرمایه‌گذاران برای بررسی فرصت‌ها در بخش‌های ما دیدار کردند.",
+          },
+          body: {
+            en: "<p>The Oxin Ariana <strong>Investment Forum</strong> brought together business leaders, investors and partners from different sectors to discuss how private capital can support growth and create stable jobs in Afghanistan.</p><h2>What was discussed</h2><p>Speakers shared practical ideas and real examples from the fields where our group is active.</p><ul><li>Agriculture and food production</li><li>Construction and real estate</li><li>Healthcare and education</li><li>Risk management and local partnerships</li></ul><h2>Next steps</h2><p>During the forum, several partners expressed interest in joint projects, and early talks started on new ventures with clear plans, transparent management and long-term returns. Panels also covered how to attract responsible foreign investment.</p><p>We thank everyone who attended. The forum is one more step toward our goal of being a <strong>trusted partner</strong> for investors who share our vision of lasting, responsible growth. Follow our news for details of the next meeting and the projects discussed.</p>",
+            ps: "<p>د اکسین اریانا <strong>پانګونې فورم</strong> د مختلفو سکتورونو سوداګر مشران، پانګوال او ملګري سره راټول کړل، ترڅو وڅېړي چې خصوصي پانګه څنګه کولی شي په افغانستان کې وده ملاتړ کړي او ثابتې دندې رامنځته کړي.</p><h2>څه وڅېړل شول</h2><p>وینا کوونکو عملي نظرونه او ریښتیني مثالونه د هغو برخو څخه وړاندې کړل چې زموږ ګروپ پکې فعال دی.</p><ul><li>کرنه او د خوراکي توکو تولید</li><li>ودانۍ او املاک</li><li>روغتیا او زده کړه</li><li>د خطر مدیریت او ځایي ملګرتیاوې</li></ul><h2>راتلونکي ګامونه</h2><p>د فورم پر مهال څو ملګرو په ګډو پروژو علاقه وښوده، او د روښانو پلانونو، شفاف مدیریت او اوږدمهالو ګټو سره د نوو سوداګریو په اړه لومړنۍ خبرې پیل شوې. په پینلونو کې د مسؤلې بهرنۍ پانګونې جلبول هم وڅېړل شول.</p><p>له ټولو ګډونوالو مننه کوو. دا فورم زموږ د هغه موخې یو بل ګام دی چې د هغو پانګوالو لپاره <strong>باوري ملګری</strong> شو چې زموږ په څېر دوامداره او مسؤلې ودې باور لري. د راتلونکې غونډې او څیړل شویو پروژو د جزئیاتو لپاره زموږ خبرونه تعقیب کړئ.</p>",
+            fa: "<p><strong>فورم سرمایه‌گذاری</strong> اکسین آریانا رهبران تجارت، سرمایه‌گذاران و شرکای بخش‌های مختلف را گرد هم آورد تا بررسی کنند سرمایه خصوصی چگونه می‌تواند از رشد در افغانستان حمایت و کار پایدار ایجاد کند.</p><h2>چه چیزهایی بحث شد</h2><p>سخنرانان دیدگاه‌های عملی و مثال‌های واقعی را از بخش‌هایی که گروه ما در آن‌ها فعال است ارائه کردند.</p><ul><li>زراعت و تولید مواد غذایی</li><li>ساختمان و املاک</li><li>صحت و آموزش</li><li>مدیریت ریسک و همکاری‌های محلی</li></ul><h2>گام‌های بعدی</h2><p>در جریان فورم چند شریک به پروژه‌های مشترک ابراز علاقه کردند و گفتگوهای اولیه برای سرمایه‌گذاری‌های جدید با برنامه‌های روشن، مدیریت شفاف و بازده درازمدت آغاز شد. در پنل‌ها دربارهٔ جذب سرمایه‌گذاری مسئولانه خارجی نیز بحث شد.</p><p>از همه شرکت‌کنندگان سپاسگزاریم. این فورم گامی دیگر در راه هدف ماست تا <strong>شریک قابل اعتماد</strong> برای سرمایه‌گذارانی باشیم که با ما در رشد پایدار و مسئولانه هم‌نظرند. برای جزئیات نشست بعدی و پروژه‌های مطرح‌شده اخبار ما را دنبال کنید.</p>",
           },
         },
       ]),

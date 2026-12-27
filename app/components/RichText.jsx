@@ -12,12 +12,12 @@ const COLOR =
 const SIZE = /^[\d.]+(px|rem|em|%)$/;
 
 const STYLE_RULES = {
-  color: COLOR,
+  "color": COLOR,
   "background-color": COLOR,
   "font-size": SIZE,
   "font-weight": /^(bold|normal|[1-9]00)$/,
   "line-height": /^[\d.]+$/,
-  padding: /^[\d.]+(px|rem|em)?(\s+[\d.]+(px|rem|em)?){0,3}$/,
+  "padding": /^[\d.]+(px|rem|em)?(\s+[\d.]+(px|rem|em)?){0,3}$/,
   "border-radius": SIZE,
   "text-align": /^(left|right|center|justify)$/,
 };
@@ -52,16 +52,14 @@ const TAG_RE =
   /<(\/?)([a-z][a-z0-9]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/gi;
 const ATTR_RE = /([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
 
-const EMPTY_INLINE =
-  /<(span|strong|b|em|i|u|s|mark)(?:\s[^>]*)?>(?:\s|<br>)*<\/\1>/gi;
+const EMPTY_INLINE = /<(span|strong|b|em|i|u|s|mark)(?:\s[^>]*)?>(?:\s|<br>)*<\/\1>/gi;
 const EMPTY_P = /<p(?:\s[^>]*)?>(?:\s|<br>)*<\/p>/gi;
 const TRAILING_BR = /(?:<br>\s*)+<\/p>/gi;
 const LEADING_BR = /(<p(?:\s[^>]*)?>)\s*(?:<br>\s*)+/gi;
 const MANY_BR = /(?:<br>\s*){3,}/gi;
 
 const escapeText = (s) => s.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const escapeAttr = (s) =>
-  s.replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeAttr = (s) => s.replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function cleanStyle(style) {
   return style
@@ -97,8 +95,7 @@ function buildTag(closing, rawName, rawAttrs) {
         .split(/\s+/)
         .filter((c) => ALIGN_CLASS.test(c))
         .join(" ");
-    else if (key === "href" && name === "a" && SAFE_HREF.test(val.trim()))
-      href = val.trim();
+    else if (key === "href" && name === "a" && SAFE_HREF.test(val.trim())) href = val.trim();
   }
 
   let out = `<${name}`;
@@ -138,9 +135,7 @@ export function cleanHtml(value, { inline = false } = {}) {
     .replace(MANY_BR, "<br><br>");
 
   if (inline) {
-    out = out
-      .replace(/<\/p>\s*<p(?:\s[^>]*)?>/gi, " ")
-      .replace(/<\/?p(?:\s[^>]*)?>/gi, "");
+    out = out.replace(/<\/p>\s*<p(?:\s[^>]*)?>/gi, " ").replace(/<\/?p(?:\s[^>]*)?>/gi, "");
   }
 
   return out

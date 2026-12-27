@@ -224,7 +224,6 @@ function LinksField({ value, onChange, lang, dir }) {
             className="a-inp"
             dir={dir}
             aria-label="Label"
-            placeholder={`Label (${lang})`}
             value={x.label?.[lang] ?? ""}
             onChange={(e) => edit(x.id, (o) => ({ label: { ...o.label, [lang]: e.target.value } }))}
           />
@@ -287,13 +286,13 @@ const Field = memo(function Field({ f, value, onChange, lang, dir }) {
     case "ltext": {
       const cur = value?.[lang] ?? "";
       const setL = (s) => onChange(f.key, (p) => ({ ...(p || {}), [lang]: s }));
-      const hint = f.placeholder || (lang !== "en" ? strip(value?.en) : "");
+      const hint = f.placeholder || ""; // only a hint you set yourself, never the English text
       if (f.rich) {
         input = (
           <RichTextEditor
             value={cur}
             onChange={setL}
-            placeholder={hint || `${f.label} (${lang})`}
+            placeholder={hint}
             variant={f.line ? "line" : "full"}
             dir={dir}
             max={f.max}

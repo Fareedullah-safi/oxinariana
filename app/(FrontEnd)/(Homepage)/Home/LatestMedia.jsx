@@ -122,7 +122,7 @@ export default function LatestMedia({ content = {}, posts = [] }) {
               const img = p.image || p.cover || "";
               const name = label(p.title);
               const cat = label(p.category);
-              const href = `/blog/${p.slug}`;
+              const href = `/news/${p.slug}`;
               const [date, read] = meta(p);
 
               return (

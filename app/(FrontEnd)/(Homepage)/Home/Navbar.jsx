@@ -61,7 +61,9 @@ const SIZE = {
   top: {
     "--h": "clamp(44px,3.95vw,84px)",
     "--pad": "clamp(8px,.8vw,18px)",
-    "--logo": "clamp(44px,4.3vw,92px)",
+    "--logo": "clamp(60px,6.8vw,142px)",
+    "--name": "clamp(12px,1.25vw,28px)",
+    "--tag": "clamp(9px,.8vw,18px)",
     "--fs": "clamp(14px,1.15vw,26px)",
     "--bh": "clamp(36px,2.65vw,58px)",
     "--bp": "clamp(14px,1.25vw,28px)",
@@ -69,7 +71,9 @@ const SIZE = {
   small: {
     "--h": "clamp(40px,3.5vw,76px)",
     "--pad": "clamp(4px,.34vw,9px)",
-    "--logo": "clamp(30px,2.1vw,48px)",
+    "--logo": "clamp(48px,4.4vw,96px)",
+    "--name": "clamp(12px,1vw,22px)",
+    "--tag": "clamp(9px,.68vw,15px)",
     "--fs": "clamp(14px,.95vw,22px)",
     "--bh": "clamp(34px,2.3vw,50px)",
     "--bp": "clamp(14px,1.05vw,24px)",
@@ -195,7 +199,7 @@ export default function Navbar() {
           small ? "bg-site-bg/95 text-site-text shadow-lg backdrop-blur-xl" : `text-white ${GLASS}`
         }`}
       >
-        <div className="flex items-center" style={{ gap: "clamp(12px,2.7vw,60px)" }}>
+        <div className="flex items-center" style={{ gap: "clamp(10px,1.8vw,40px)" }}>
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.94 }}
@@ -216,36 +220,41 @@ export default function Navbar() {
             </span>
           </motion.button>
 
-          <Link href="/" className="flex items-center gap-2.5">
+          {/* brand: logo + name + tagline */}
+          <Link href="/" className="flex items-center" style={{ gap: "clamp(8px,.85vw,20px)" }}>
             {brand.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={brand.logo}
                 alt={t(brand.name)}
                 style={{ width: "var(--logo)", height: "var(--logo)" }}
-                className="object-contain transition-all duration-500"
+                className="shrink-0 object-contain transition-all duration-500"
               />
             ) : (
               <span
                 style={{ width: "var(--logo)", height: "var(--logo)" }}
-                className="flex items-center justify-center font-brand text-sm font-bold tracking-widest text-site-accent transition-all duration-500"
+                className="flex shrink-0 items-center justify-center font-brand text-lg font-bold tracking-widest text-site-accent transition-all duration-500"
               >
                 {brand.emblem || "OA"}
               </span>
             )}
-            <div className="flex flex-col">
+
+            <span className="flex min-w-0 flex-col" style={{ gap: ".35em" }}>
               <span
-                className="max-w-[9rem] font-brand font-bold uppercase leading-tight tracking-[0.2em] sm:max-w-none"
-                style={{ fontSize: "clamp(11px,.8vw,17px)" }}
+                className="max-w-[8rem] font-brand font-bold uppercase leading-[1.15] tracking-[0.18em] transition-[font-size] duration-500 sm:max-w-none"
+                style={{ fontSize: "var(--name)" }}
               >
                 {t(brand.name)}
               </span>
               {t(brand.tagline) && (
-                <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-site-accent">
+                <span
+                  className="font-brand font-semibold uppercase leading-none tracking-[0.42em] text-site-accent transition-[font-size] duration-500"
+                  style={{ fontSize: "var(--tag)" }}
+                >
                   {t(brand.tagline)}
                 </span>
               )}
-            </div>
+            </span>
           </Link>
         </div>
 

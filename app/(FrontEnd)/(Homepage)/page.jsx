@@ -22,6 +22,8 @@ export default async function HomePage() {
     getSection("blog"),
   ]);
 
+  await new Promise((r) => setTimeout(r, 3_000));
+
   // newest 3 posts, without the long article text
   const posts = [...blog.cards]
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
